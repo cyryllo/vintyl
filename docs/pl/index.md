@@ -147,7 +147,7 @@ materiału przed Startem.
     <h3>Linux <span class="tag">.deb</span> <span class="tag">AppImage</span> <span class="tag">Flatpak</span></h3>
     <p>Ten sam program na trzy sposoby: .deb dla Debiana, Ubuntu i Minta, AppImage (jeden plik) dla większości innych 64-bitowych Linuksów albo Flatpak.</p>
     <p><a class="button primary" href="{{ site.repo }}/releases/latest">Najnowsze wydanie</a></p>
-    <p>Zobacz <a href="{{ '/pl/guide.html#s1' | relative_url }}">Instalację</a>.</p>
+    <p>Na Debianie i Ubuntu także z repozytorium APT <a href="https://deb.cyryllo.pl">deb.cyryllo.pl</a>: <code>sudo apt install vintyl</code>, aktualizowany razem z systemem. Zobacz <a href="{{ '/pl/guide.html#s1' | relative_url }}">Instalację</a>.</p>
   </div>
   <div class="platform">
     <h3>Ze źródeł</h3>

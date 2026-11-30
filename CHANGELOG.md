@@ -2,6 +2,11 @@
 
 ## Next
 
+**Packages**
+- Vintyl is in the APT repository deb.cyryllo.pl (from 0.9.3): on Debian and Ubuntu
+  `sudo apt install vintyl` after its keyring package, and updates come with the system (README, the
+  guide and the site say how).
+
 **Fixed**
 - The applications menu started an older Vintyl after a new AppImage was run (a new version is a new
   file, and the menu entry kept the old one's path). At each start the AppImage now points the menu

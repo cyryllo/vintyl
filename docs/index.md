@@ -146,7 +146,7 @@ Start.
     <h3>Linux <span class="tag">.deb</span> <span class="tag">AppImage</span> <span class="tag">Flatpak</span></h3>
     <p>The same program three ways: a .deb for Debian, Ubuntu and Mint, an AppImage (one file) for most other 64-bit Linux systems, or a Flatpak.</p>
     <p><a class="button primary" href="{{ site.repo }}/releases/latest">Latest release</a></p>
-    <p>See <a href="{{ '/guide.html#s1' | relative_url }}">Installation</a>.</p>
+    <p>On Debian and Ubuntu also from the APT repository <a href="https://deb.cyryllo.pl">deb.cyryllo.pl</a>: <code>sudo apt install vintyl</code>, updated with the system. See <a href="{{ '/guide.html#s1' | relative_url }}">Installation</a>.</p>
   </div>
   <div class="platform">
     <h3>From the source</h3>

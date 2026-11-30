@@ -34,8 +34,17 @@ plotera. Instrukcja dotyczy wersji 0.9.3.
 
 ## 1. Instalacja i pierwsze uruchomienie
 
-1. Pobierz Vintyl z [wydań]({{ site.repo }}/releases/latest), wersję dla
-   swojego systemu (w każdej jest ten sam program):
+1. Na Debianie, Ubuntu i pochodnych (Mint...) najprościej z repozytorium
+   APT: Vintyl aktualizuje się wtedy razem z systemem.
+
+   ```bash
+   curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+   sudo apt install /tmp/cyryllo-archive-keyring.deb
+   sudo apt update && sudo apt install vintyl
+   ```
+
+   Albo pobierz Vintyl z [wydań]({{ site.repo }}/releases/latest), wersję
+   dla swojego systemu (w każdej jest ten sam program):
    - **.deb** (Debian 12+, Ubuntu 22.04+, Mint 21+):
      `sudo apt install ./vintyl_*_amd64.deb`; Vintyl jest wtedy w menu
      aplikacji, a w terminalu uruchamia go `vintyl`.

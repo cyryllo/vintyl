@@ -33,7 +33,16 @@ material, lets you draw and edit them, and sends the job to the cutter. This gui
 
 ## 1. Installation and the first start
 
-1. Download Vintyl from [Releases]({{ site.repo }}/releases/latest), the
+1. On Debian, Ubuntu and their derivatives (Mint...) the easiest is the
+   APT repository: Vintyl then updates with the system.
+
+   ```bash
+   curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+   sudo apt install /tmp/cyryllo-archive-keyring.deb
+   sudo apt update && sudo apt install vintyl
+   ```
+
+   Or download Vintyl from [Releases]({{ site.repo }}/releases/latest), the
    one for your system (the same program in each):
    - **.deb** (Debian 12+, Ubuntu 22.04+, Mint 21+):
      `sudo apt install ./vintyl_*_amd64.deb`; Vintyl is then in the

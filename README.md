@@ -107,6 +107,16 @@ knife's path.
 
 ## Download and install
 
+### Install from the APT repository (Debian, Ubuntu and derivatives)
+
+    curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+    sudo apt install /tmp/cyryllo-archive-keyring.deb
+    sudo apt update && sudo apt install vintyl
+
+Updates arrive with regular system updates. Other programs: https://deb.cyryllo.pl
+
+### Or a file from the releases
+
 From [Releases](https://github.com/cyryllo/vintyl/releases), the one that
 suits your system (all three are the same program, with Python and Qt
 inside):
