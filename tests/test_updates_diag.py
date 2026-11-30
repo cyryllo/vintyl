@@ -57,6 +57,60 @@ def test_the_menu_entry_goes_into_the_users_folders(tmp_path, monkeypatch):
     assert "Exec=%s %%F" % app in text and "application/x-vintyl" in text
 
 
+def test_the_menu_entry_follows_a_newer_appimage(tmp_path, monkeypatch):
+    """A new version is a new file: at its start the menu entry written by an
+    older one (or one whose file is gone) points at it; an older AppImage
+    started later does not take the menu back."""
+    from vintyl.gui import desktop_entry
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
+    old = tmp_path / "Vintyl-0.9.2-x86_64.AppImage"
+    new = tmp_path / "Vintyl-0.9.3-x86_64.AppImage"
+    old.write_text("")
+    new.write_text("")
+    quiet = {"run": lambda cmd, **kw: None}
+    monkeypatch.setenv("APPIMAGE", str(old))
+    desktop_entry.install(**quiet)
+    # an entry from before it said its version (as 0.9.2 wrote it)
+    path = tmp_path / "share" / "applications" / "vintyl.desktop"
+    path.write_text("\n".join(l for l in path.read_text().splitlines() if not l.startswith("X-Vintyl-Version")))
+    assert desktop_entry.installed_version() is None
+    monkeypatch.setenv("APPIMAGE", str(new))
+    assert desktop_entry.refresh("0.9.3", **quiet) == "updated"
+    assert desktop_entry.installed_for() == str(new) and desktop_entry.installed_version()
+    # the older one started again: the menu stays with the newer
+    monkeypatch.setenv("APPIMAGE", str(old))
+    assert desktop_entry.refresh("0.9.2", **quiet) is None and desktop_entry.installed_for() == str(new)
+    # the same version moved elsewhere: the entry follows it
+    moved = tmp_path / "Apps" / "Vintyl-0.9.3-x86_64.AppImage"
+    moved.parent.mkdir()
+    moved.write_text("")
+    monkeypatch.setenv("APPIMAGE", str(moved))
+    desktop_entry.install(str(new), **quiet)
+    assert desktop_entry.refresh(desktop_entry.installed_version(), **quiet) == "updated"
+    assert desktop_entry.installed_for() == str(moved)
+
+
+def test_the_deb_takes_away_an_older_appimages_menu_entry(tmp_path, monkeypatch):
+    """Run from the .deb (or anything but an AppImage): the user's entry of
+    an older AppImage hides the .deb's own entry, so it goes; an entry whose
+    file is gone goes anywhere; a newer one stays."""
+    from vintyl.gui import desktop_entry
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    quiet = {"run": lambda cmd, **kw: None}
+    app = tmp_path / "Vintyl-0.9.2-x86_64.AppImage"
+    app.write_text("")
+    desktop_entry.install(str(app), **quiet)
+    path = tmp_path / "share" / "applications" / "vintyl.desktop"
+    monkeypatch.setattr(desktop_entry, "from_deb", lambda: True)
+    assert desktop_entry.refresh("99.0", **quiet) == "removed" and not path.exists()
+    desktop_entry.install(str(app), **quiet)
+    assert desktop_entry.refresh("0.0.1", **quiet) is None and path.exists()   # newer than this one: stays
+    monkeypatch.setattr(desktop_entry, "from_deb", lambda: False)
+    app.unlink()
+    assert desktop_entry.refresh("0.0.1", **quiet) == "removed" and not path.exists()
+
+
 def test_the_report_has_the_cutter_and_no_home_folder(monkeypatch, tmp_path):
     from vintyl.core import profile
     p = profile.load_builtin("vevor-ki-375a")

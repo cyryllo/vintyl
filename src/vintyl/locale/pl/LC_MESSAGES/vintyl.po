@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-11-23 21:49+0100\n"
+"POT-Creation-Date: 2026-11-30 21:54+0100\n"
 "PO-Revision-Date: 2026-11-15 17:49+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pl\n"
@@ -2247,6 +2247,9 @@ msgstr "Tekst albo adres"
 
 msgid "Text: click where it should start"
 msgstr "Tekst: kliknij, gdzie ma się zaczynać"
+
+msgid "The applications menu now starts this version of Vintyl."
+msgstr "Menu aplikacji uruchamia teraz tę wersję Vintyla."
 
 msgid "The chosen cutter's port, connection, knife and speed; new cutters"
 msgstr "Port, połączenie, nóż i prędkość wybranego plotera; nowe plotery"

@@ -1,5 +1,14 @@
 # Changes
 
+## Next
+
+**Fixed**
+- The applications menu started an older Vintyl after a new AppImage was run (a new version is a new
+  file, and the menu entry kept the old one's path). At each start the AppImage now points the menu
+  at itself when the entry's file is gone or older (the entry keeps the version that wrote it); the
+  .deb takes away an older AppImage's entry, which hid its own; an entry whose file is gone goes. The
+  AppImage's entry says what Vintyl is now: cut with the knife, draw with a pen.
+
 ## 0.9.3
 
 Materials for each tool, laying out tightly, perforation, and a .deb and a

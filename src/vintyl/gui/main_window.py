@@ -4594,6 +4594,14 @@ class MainWindow(QMainWindow):
         """Put this AppImage into the desktop's applications menu (ask: first
         start, ask first and remember the answer). Returns the files written."""
         from vintyl.gui import desktop_entry
+        if ask:
+            # at each start: an entry left by an older version (or a moved AppImage) points at this one
+            try:
+                if desktop_entry.refresh() == "updated":
+                    self.statusBar().showMessage(_("The applications menu now starts this version of Vintyl."),
+                                                 10000)
+            except OSError:
+                pass
         if not desktop_entry.applies():
             return []
         if ask:
