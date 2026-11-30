@@ -1,6 +1,8 @@
 # Changes
 
-## Next
+## 0.9.4
+
+The applications menu starts the newest Vintyl, and Vintyl is in the APT repository.
 
 **Packages**
 - Vintyl is in the APT repository deb.cyryllo.pl (from 0.9.3): on Debian and Ubuntu

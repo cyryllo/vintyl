@@ -56,7 +56,7 @@ cat > "$PKG/DEBIAN/control" <<EOF
 Package: vintyl
 Version: $VERSION
 Architecture: amd64
-Maintainer: Vintyl contributors <https://github.com/cyryllo/vintyl/issues>
+Maintainer: Cyryl Sochacki <https://github.com/cyryllo/vintyl/issues>
 Installed-Size: $SIZE
 Depends: libc6 (>= 2.35), libegl1, libgl1, libfontconfig1, libdbus-1-3, libxkbcommon0, libxkbcommon-x11-0,
  libxcb-cursor0, libglib2.0-0 | libglib2.0-0t64

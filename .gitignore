@@ -9,3 +9,6 @@ dist/
 # the website built locally (Jekyll)
 docs/_site/
 docs/.jekyll-cache/
+
+# instructions for the agents on this computer (local paths): not published
+CLAUDE.md
