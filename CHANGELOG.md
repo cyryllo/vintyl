@@ -1,6 +1,8 @@
 # Changes
 
-## Next
+## 0.9.6
+
+Sketch lines and halftone for pictures, hatching that travels less, and a way to support the project.
 
 **Window**
 - Support the project: a coffee cup on the ribbon (Project) and in the Help menu opens the author's page on

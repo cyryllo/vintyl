@@ -32,7 +32,7 @@ description: Vintyl to darmowy program do cięcia i rysowania ploterem na Linuks
 </div>
 <p class="video-link"><a href="https://www.youtube.com/watch?v=afqJDw4PyBA">Film o Vintylu na YouTube</a></p>
 
-> **Wersja 0.9.5, do użytku.** Przetestowana i czysto tnie na
+> **Wersja 0.9.6, do użytku.** Przetestowana i czysto tnie na
 > **VEVOR KI-375A** i **Seiki SK-870T**. W interfejsie mogą się jeszcze
 > trafić drobne błędy: prosimy,
 > [zgłaszaj je]({{ site.repo }}/issues/new/choose).
