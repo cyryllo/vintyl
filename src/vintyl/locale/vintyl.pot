@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:48+0100\n"
+"POT-Creation-Date: 2026-12-03 23:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1645,9 +1645,6 @@ msgid "Port speed (baud)"
 msgstr ""
 
 msgid "Preview of your shape"
-msgstr ""
-
-msgid "Project"
 msgstr ""
 
 msgid "Purple"

@@ -84,10 +84,11 @@ plotera. Instrukcja dotyczy wersji 0.9.6.
 ![Okno Vintyla]({{ img }}main-window.png)
 
 - **Wstążka** na górze: Plik, Edycja, Element, Przekształć, Wyrównaj,
-  Kształty, Widok i Projekt. Przyciski, które potrzebują zaznaczenia, są bez
-  niego szare; każdy ma podpowiedź. **Wesprzyj** (filiżanka, także Pomoc →
-  Wesprzyj projekt) otwiera stronę autora na buycoffee.to: Vintyl jest
-  darmowy i taki zostanie, a kawa pomaga go rozwijać.
+  Kształty i Widok. Przyciski, które potrzebują zaznaczenia, są bez niego
+  szare; każdy ma podpowiedź. **Wesprzyj** (filiżanka na prawym końcu paska
+  menu, także Pomoc → Wesprzyj projekt) otwiera stronę autora na
+  buycoffee.to: Vintyl jest darmowy i taki zostanie, a kawa pomaga go
+  rozwijać.
 - **Pasek zaznaczenia** pod nią: typ i nazwa zaznaczonego elementu, jego
   położenie (X wzdłuż materiału, Y w poprzek) i wymiary (z kłódką, która
   trzyma proporcje), kąt obrotu, pola jego rodzaju (promień narożników

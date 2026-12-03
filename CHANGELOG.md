@@ -5,7 +5,7 @@
 Sketch lines and halftone for pictures, hatching that travels less, and a way to support the project.
 
 **Window**
-- Support the project: a coffee cup on the ribbon (Project) and in the Help menu opens the author's page on
+- Support the project: a coffee cup at the right end of the menu bar and in the Help menu opens the author's page on
   buycoffee.to (Vintyl is free and stays free); README and the site say so too.
 
 **Pictures**

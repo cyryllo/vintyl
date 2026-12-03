@@ -2396,7 +2396,7 @@ def test_support_the_project_opens_the_coffee_page(win, monkeypatch):
     opened = []
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()) or True)
     assert win.act_support in win.menus["help"].actions()
-    assert "Project" in win.ribbon_groups
+    assert win.menuBar().cornerWidget() is win.support_button and win.support_button.defaultAction() is win.act_support
     win.act_support.trigger()
     assert opened == [main_window.SUPPORT_URL] == ["https://buycoffee.to/cyryllo"]
     assert "Thank you" in win.statusBar().currentMessage()

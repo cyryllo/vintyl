@@ -453,6 +453,16 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addAction(self.act_support)
         m.addAction(self._action(_("About Vintyl"), self.about))
+        # Support also at the menu bar's right end: in sight, and the ribbon stays narrow enough
+        # for a 1366 px screen in every language (a group of its own did not fit with wide fonts)
+        corner = QToolButton()
+        corner.setObjectName("support_button")
+        self.act_support.setIconText(pgettext("ribbon", "Support"))
+        corner.setDefaultAction(self.act_support)
+        corner.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        corner.setAutoRaise(True)
+        mb.setCornerWidget(corner, Qt.TopRightCorner)
+        self.support_button = corner
 
     def _make_ribbon(self):
         """The ribbon (UI v2): groups with a caption under them. File, Edit and
@@ -487,7 +497,6 @@ class MainWindow(QMainWindow):
             (_("View"), big, [(self.act_to_origin, pgettext("ribbon", "To 0,0")), (self.act_fit, pgettext("ribbon", "Fit")),
                               (self.act_knife, pgettext("ribbon", "Knife path")),
                               (self.act_grid, pgettext("ribbon", "Grid"))]),
-            (_("Project"), big, [(self.act_support, pgettext("ribbon", "Support"))]),
         ]
         tb = QToolBar(_("Main"))
         tb.setObjectName("main_toolbar")

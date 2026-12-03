@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:48+0100\n"
+"POT-Creation-Date: 2026-12-03 23:59+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -1797,9 +1797,6 @@ msgstr "Anschlussgeschwindigkeit (Baud)"
 msgid "Preview of your shape"
 msgstr "Vorschau Ihrer Form"
 
-msgid "Project"
-msgstr "Projekt"
-
 msgid "Purple"
 msgstr "Lila"
 
@@ -3093,4 +3090,7 @@ msgstr "← Y quer, mm"
 #~ "Ein Foto oder Bild (PNG, JPG), mit"
 #~ " dem Stift gezeichnet: Wellen, Spirale "
 #~ "oder Schraffur"
+
+#~ msgid "Project"
+#~ msgstr "Projekt"
 

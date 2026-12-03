@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:48+0100\n"
+"POT-Creation-Date: 2026-12-03 23:59+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -1789,9 +1789,6 @@ msgstr "Velocidad del puerto (baudios)"
 msgid "Preview of your shape"
 msgstr "Vista previa de tu forma"
 
-msgid "Project"
-msgstr "Proyecto"
-
 msgid "Purple"
 msgstr "Morado"
 
@@ -3074,4 +3071,7 @@ msgstr "← Y a lo ancho, mm"
 #~ "Una foto o imagen (PNG, JPG) "
 #~ "dibujada con el rotulador: ondas, "
 #~ "espiral o sombreado"
+
+#~ msgid "Project"
+#~ msgstr "Proyecto"
 

@@ -82,11 +82,12 @@ material, lets you draw and edit them, and sends the job to the cutter. This gui
 
 ![Vintyl's window]({{ img }}main-window.png)
 
-- **The ribbon** at the top: File, Edit, Element, Transform, Align, Shapes,
-  View and Project. Buttons that need a selection are grey without one; every
-  button has a tooltip. **Support** (the coffee cup, also Help → Support the
-  project) opens the author's page on buycoffee.to: Vintyl is free and stays
-  free, and a coffee helps keep it going.
+- **The ribbon** at the top: File, Edit, Element, Transform, Align, Shapes
+  and View. Buttons that need a selection are grey without one; every
+  button has a tooltip. **Support** (the coffee cup at the right end of the
+  menu bar, also Help → Support the project) opens the author's page on
+  buycoffee.to: Vintyl is free and stays free, and a coffee helps keep it
+  going.
 - **The selection bar** under it: the type and name of what is selected,
   its place (X along the material, Y across) and size (with a lock that
   keeps the proportions), the angle to turn it by, the fields of its kind
