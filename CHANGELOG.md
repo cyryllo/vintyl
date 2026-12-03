@@ -8,6 +8,9 @@
 - A sketch's shading (any kind) reaches the contours and stops there, 0.1 mm inside the sharp picture's dark
   areas; the coarse tone only decides where to shade and how densely. Before, it ended short of the contours
   here and crossed them there.
+- A sketch's shading no longer breaks up with a big pattern (its tone is worked out every 0.5 mm, whatever
+  the spacing), and its contours close: pieces whose ends are within 0.8 mm are joined (a sharp corner or a
+  faint spot broke them, as inside an "A").
 
 ## 0.9.6
 

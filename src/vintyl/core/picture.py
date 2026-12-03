@@ -41,6 +41,8 @@ SKETCH_PIXEL_MM = 0.2          # the sketch's contours are found at about this s
 SKETCH_LEVELS = (0.35, 0.6, 0.85)      # its hatching: from darker than the plain hatching's
 SKETCH_TONE_MM = 1.0           # an area is hatched when about this much around it is dark too
 SKETCH_MIN_MM = 1.0            # shorter contours are left out (grain)
+SKETCH_GAP_MM = 0.8           # contour pieces whose ends are this close are joined (a corner, a gap)
+SKETCH_TONE_PIXEL_MM = 0.5     # the sketch's shading decides where to shade on a grid this fine
 SKETCH_INSET_MM = 0.1          # the shading stops this far inside the dark area (the contour lies on its edge)
 LINES_PIXEL_MM = 0.25          # sketch lines: the picture at about this size of a pixel
 LINES_DIRECTIONS = 48          # the ways a stroke may go from where the last one ended
@@ -379,6 +381,58 @@ def _smoothed(points, reach=2):
     return out
 
 
+def _join_gaps(chains, reach):
+    """Contour pieces (pixel chains) joined where an end lies within reach
+    pixels of another piece's end (the edge finder breaks a line at a sharp
+    corner or a faint spot); a piece whose ends meet is closed (its first
+    point repeated at its end)."""
+    chains = [list(c) for c in chains if len(c) > 1]
+    alive = [True] * len(chains)
+    grid = {}
+
+    def cell(p):
+        return (p[0] // reach, p[1] // reach)
+    for i, c in enumerate(chains):
+        for end in (0, -1):
+            grid.setdefault(cell(c[end]), []).append(i)
+
+    def nearest(p, me):
+        best = None
+        cx, cy = cell(p)
+        for gx in (cx - 1, cx, cx + 1):
+            for gy in (cy - 1, cy, cy + 1):
+                for j in grid.get((gx, gy), ()):
+                    if j == me or not alive[j]:
+                        continue
+                    for end in (0, -1):
+                        q = chains[j][end]
+                        d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2
+                        if d <= reach * reach and (best is None or d < best[0]):
+                            best = (d, j, end)
+        return best
+
+    out = []
+    for i in range(len(chains)):
+        if not alive[i]:
+            continue
+        alive[i] = False
+        c = chains[i]
+        for _side in (0, 1):
+            while True:
+                found = nearest(c[-1], i)
+                if found is None:
+                    break
+                _d, j, end = found
+                alive[j] = False
+                c = c + (chains[j] if end == 0 else chains[j][::-1])
+            c.reverse()
+        tail, head = c[-1], c[0]
+        if len(c) > 8 and (tail[0] - head[0]) ** 2 + (tail[1] - head[1]) ** 2 <= reach * reach:
+            c.append(head)                              # the ring closes
+        out.append(c)
+    return out
+
+
 def _nearest_order(polys, start=(0.0, 0.0), cell=5.0):
     """The polylines in drawing order: always the nearest next one, from its
     nearer end. Their ends are kept in a grid of cells (mm), so thousands of
@@ -524,13 +578,15 @@ def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0, pattern="t
     if edges > 0:
         high = max(0.02, 0.45 - 0.004 * min(100.0, edges))      # 50 -> 0.25 (darkness per pixel)
         soft = _blur(grey.rows, 1.2)
-        for chain in _chains(_edges(soft, high, high * 0.4)):
+        for chain in _join_gaps(_chains(_edges(soft, high, high * 0.4)), max(2, int(round(SKETCH_GAP_MM / k)))):
             line = _smoothed([((x + 0.5) * k, (y + 0.5) * k) for x, y in chain])
             if _length(line) >= SKETCH_MIN_MM:
                 contours.append(curves.simplify(line, 0.05))
     # the hatching: about two pixels a line; an area, not a thin line: the darkness is
     # what is dark here and all around (a thin line is light on average)
-    rows = _smaller(grey.rows, max(8, int(2 * w / max(spacing, 0.05))))
+    # the tone at about SKETCH_TONE_PIXEL_MM a pixel, whatever the spacing: a pattern of big cells
+    # on a coarse tone lost the narrow parts of the dark (a letter's stroke) and broke up
+    rows = _smaller(grey.rows, max(8, min(grey.width, int(w / SKETCH_TONE_PIXEL_MM))))
     around = _blur(rows, SKETCH_TONE_MM / (w / len(rows[0])))
     # where to shade, and how dark: the darkness all round (a thin line is light on average);
     # where it ends: the sharp picture, cut below (a coarse tone ended it short of the contour)
