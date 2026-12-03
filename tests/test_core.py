@@ -29,6 +29,37 @@ def commands(text):
     return [c for c in text.split(";") if c]
 
 
+# ---- the time estimate -----------------------------------------------------------
+
+def test_no_time_without_a_speed():
+    assert build_job([square(10, 10)], Profile(width_mm=100)).seconds is None
+
+
+def test_a_long_line_takes_about_length_over_speed():
+    p = Profile(width_mm=300, speed_cm_s=10, accel_mm_s2=1000, lift_s=0.1)
+    job = build_job([[(0, 0), (200, 0)]], p)          # 200 mm cut, 200 mm back home
+    # each move: 2 s at 100 mm/s, plus 0.1 s to speed up and slow down; one lowering, one lift
+    assert job.seconds == pytest.approx(2 * (2.0 + 0.1) + 2 * 0.1)
+
+
+def test_tiny_pieces_take_far_longer_than_length_over_speed():
+    """A traced picture: thousands of pieces a fraction of a mm long. The
+    cutter never gets to its speed on them (measured on the KI-375A: 9.2 min
+    where length / speed said 0.8 min)."""
+    p = Profile(width_mm=300, speed_cm_s=30)
+    line = [(10 + i * 0.2, 10) for i in range(1001)]  # 200 mm in 0.2 mm pieces
+    job = build_job([line], p)
+    plain = (job.cut_mm + job.travel_mm) / 300.0
+    assert job.seconds > 8 * plain
+    # rest to rest: 2 * sqrt(0.2 mm / 6000 mm/s2) each
+    assert job.seconds > 1000 * 2 * math.sqrt(0.2 / 6000)
+
+
+def test_bad_acceleration_is_refused():
+    with pytest.raises(ProfileError, match="accel_mm_s2"):
+        prof.from_dict({"name": "x", "width_mm": 300, "accel_mm_s2": 0})
+
+
 # ---- units and HPGL ------------------------------------------------------------
 
 def test_20_mm_is_800_hpgl_units():

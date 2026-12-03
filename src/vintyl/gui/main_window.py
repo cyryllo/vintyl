@@ -31,7 +31,7 @@ from vintyl.core import project
 from vintyl.core import ready
 from vintyl.core import transport
 from vintyl.core.design import Design, Element
-from vintyl.core.job import JobError, build_job
+from vintyl.core.job import JobError, build_job, hms
 from vintyl.core.loaders import LoadError, colour_counts, load_svg, load_svg_colors
 from vintyl.core.profile import ProfileError
 from vintyl.gui import N_, NP_, _, ngettext, pgettext
@@ -255,7 +255,7 @@ class MainWindow(QMainWindow):
                                      _("Open a Vintyl project, or add the shapes of an SVG file to the design"))
         self.act_open_picture = self._action(_("Open a picture as a drawing…"), lambda: self.import_picture(),
                                              None, None, _("A photo or a picture (PNG, JPG) drawn with the pen: "
-                                                           "waves, a spiral or hatching"))
+                                                           "waves, a spiral, hatching or a sketch"))
         self.act_trace_picture = self._action(_("Trace a picture into shapes…"), lambda: self.trace_picture(),
                                               None, None, _("A logo or a picture (PNG, JPG): its dark areas "
                                                             "become shapes to cut, their holes too"))
@@ -2249,9 +2249,11 @@ class MainWindow(QMainWindow):
     def import_picture(self, path=None, values=None):
         """A picture (PNG, JPG...) as a pen drawing (vintyl.core.picture):
         the window chooses the style and its values (values None asks), and
-        the lines go in as one element, 10 mm from the origin. A knife is
-        offered the pen first: it would cut the material to strips. Returns
-        the element or None."""
+        the lines go in as one element, 10 mm from the origin; a sketch in
+        two colours as two elements, grouped: its contours and its shading,
+        each in a colour layer of its colour (the shading drawn first). A
+        knife is offered the pen first: it would cut the material to strips.
+        Returns the element (a sketch in two colours: its contours) or None."""
         from vintyl.core import curves
         from vintyl.gui import picture_import
         if path is None:
@@ -2279,18 +2281,29 @@ class MainWindow(QMainWindow):
             values = picture_import.picture_dialog(self, img)
             if values is None:
                 return None
-        polys = picture_import.lines_of(img, values)
+        if picture_import.two_colours(values):
+            contours, shading = picture_import.parts_of(img, values)
+            polys = contours + shading
+        else:
+            polys = picture_import.lines_of(img, values)
         if not polys:
             widgets.warn(self, _("Picture as a drawing"),
                          _("Nothing to draw: the picture is white with these values (try more contrast)."))
             return None
-        e = Element(os.path.splitext(os.path.basename(path))[0], curves.from_polylines(polys, [False] * len(polys)),
-                    source=path)
+        name = os.path.splitext(os.path.basename(path))[0]
         # the lines are in the picture's own box (0..w, 0..h): that box goes PLACE_MARGIN_MM
         # from the origin, as an opened file (a white margin of the picture keeps its place)
         w, h = values["width"], values["width"] * img.height() / img.width()
-        e.move_by(-PLACE_MARGIN_MM - w, -PLACE_MARGIN_MM - h)
-        self.add_element(e)
+
+        def element(lines, label):
+            e = Element(label, curves.from_polylines(lines, [False] * len(lines)), source=path)
+            e.move_by(-PLACE_MARGIN_MM - w, -PLACE_MARGIN_MM - h)
+            return e
+        if not picture_import.two_colours(values):
+            e = element(polys, name)
+            self.add_element(e)
+        else:
+            e = self._add_sketch_in_two_colours(name, element, contours, shading, values)
         self.statusBar().showMessage(_("Opened %s") % os.path.basename(path), 5000)
         return e
 
@@ -2329,6 +2342,43 @@ class MainWindow(QMainWindow):
         self.add_element(e)
         self.statusBar().showMessage(_("Traced %s") % os.path.basename(path), 5000)
         return e
+
+    def _add_sketch_in_two_colours(self, name, element, contours, shading, values):
+        """A sketch's contours and shading as two elements, grouped, each in
+        a colour layer of its colour (an existing one of that colour, or a
+        new one); a new shading layer goes before the contours' (drawn
+        first, the contours on top). Returns the contours' element."""
+        import uuid
+        from vintyl.core import layers as lay
+        self._checkpoint()
+        self.design.pin_layers()             # the layers may change their order
+        new = []
+        out = []
+        gid = uuid.uuid4().hex[:8]
+        for lines, color, label in ((shading, values["shade_color"], _("%s, shading") % name),
+                                    (contours, values["contour_color"], _("%s, contours") % name)):
+            if not lines:
+                continue
+            before = list(self.design.layers)
+            layer = lay.assign({color: 1}, self.design.layers, merge=False)[color]
+            if layer not in before:
+                new.append(layer)
+            e = element(lines, label)
+            e.layer, e.group = layer.id, gid
+            self.design.elements.append(e)
+            out.append((e, layer))
+        if len(out) == 2:
+            shade_layer, contour_layer = out[0][1], out[1][1]
+            order = self.design.layers
+            if shade_layer in new and order.index(shade_layer) > order.index(contour_layer):
+                order.remove(shade_layer)
+                order.insert(order.index(contour_layer), shade_layer)
+        if len(out) == 1:
+            out[0][0].group = ""
+        self.selected = out[-1][0]                    # the contours (or the one part there is)
+        self.selection = [e for e, _l in reversed(out)]
+        self.refresh()
+        return self.selected
 
     def import_dxf(self, path, units=None):
         """Add a DXF drawing's shapes. units: for a drawing that does not say
@@ -4148,9 +4198,9 @@ class MainWindow(QMainWindow):
         text = []
         if self.mirror_job.isChecked():
             text.append(_("MIRRORED"))
-        if p.speed_cm_s:
-            minutes = (j.cut_mm + j.travel_mm) / (p.speed_cm_s * 10.0) / 60.0
-            text.append(_("About %.1f min at %g mm/s") % (minutes, round(p.speed_cm_s * 10.0, 1)))
+        if j.seconds is not None:
+            text.append(_("About %(time)s at %(speed)g mm/s")
+                        % {"time": hms(j.seconds), "speed": round(p.speed_cm_s * 10.0, 1)})
         self.job_label.setText(" · ".join(text))
         self.job_label.setVisible(bool(text))
         self.job_label.setStyleSheet("")
@@ -4552,6 +4602,10 @@ class MainWindow(QMainWindow):
         if w is not None and w.isRunning():
             w.request_stop()
             w.wait(15000)
+        # a thread still asking GitHub must not be torn down running (a crash at the end)
+        check = getattr(self, "_update_check", None)
+        if check is not None and check.isRunning():
+            check.wait(10000)
         super().closeEvent(event)
 
     # ---- new versions, the applications menu, diagnostics -----------------------------------------

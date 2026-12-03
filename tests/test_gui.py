@@ -4,6 +4,7 @@ Tests of the window (plan step 4, first part), offscreen: no screen needed.
 Copyright (C) 2026 Vintyl contributors
 Licensed under the GNU General Public License v3 or later. See LICENSE.
 """
+import re
 import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -171,11 +172,11 @@ def test_speed_on_the_panel_only_or_sent(win, svg_file):
     # both built-in cutters take speed and force from their panel only (checked 16.11.2026)
     assert not win.profile.send_speed_force
     assert "VS" not in win.build().text                # not sent ...
-    assert "min at 300 mm/s" in win.job_label.text()    # ... but used for the time estimate (in mm/s)
+    assert "at 300 mm/s" in win.job_label.text() and re.search(r"About \d+:\d\d:\d\d at", win.job_label.text())    # ... but used for the time estimate (in mm/s)
     # without a material's speed: the panel's speed, written in the cutter's settings
     win.material_box.setCurrentIndex(-1)
     win.use_profile_values(speed_cm_s=20.0)
-    assert win.job_profile().speed_cm_s == 20.0 and "min at 200 mm/s" in win.job_label.text()
+    assert win.job_profile().speed_cm_s == 20.0 and "at 200 mm/s" in win.job_label.text()
     # a cutter that takes them from the computer gets them
     win.profile = dataclasses.replace(win.profile, send_speed_force=True)
     assert "VS20;" in win.build().text
@@ -1813,7 +1814,7 @@ def test_a_picture_opens_as_a_pen_drawing(win, tmp_path, monkeypatch):
     win.undo()
     assert e not in win.design.elements
     # each style; transparent is paper
-    for style in ("spiral", "hatching"):
+    for style in ("spiral", "hatching", "sketch"):
         assert win.import_picture(_gradient_png(tmp_path / "a.png", alpha=True), dict(values, style=style))
     # a file that is no picture
     bad = tmp_path / "bad.png"
@@ -1821,6 +1822,26 @@ def test_a_picture_opens_as_a_pen_drawing(win, tmp_path, monkeypatch):
     warned = []
     monkeypatch.setattr(widgets, "warn", lambda *a: warned.append(a[2]))
     assert win.import_picture(str(bad), values) is None and "Cannot read" in warned[0]
+
+
+def test_a_sketch_in_two_colours_goes_in_as_two_pens(win, tmp_path):
+    """A sketch in two colours: its contours and its shading as two grouped
+    elements, the contours in the black layer, the shading in a new layer of
+    its colour drawn before it; one Undo takes both back."""
+    win.tool_box.setCurrentIndex(win.tool_box.findData("pen"))
+    values = {"style": "sketch", "width": 50.0, "spacing": 1.0, "angle": 45.0, "edges": 50.0,
+              "contrast": 100.0, "brightness": 0.0, "invert": False, "two_colours": True,
+              "contour_color": "#000000", "shade_color": "#2563eb"}
+    e = win.import_picture(_square_png(tmp_path / "logo.png"), values)
+    shading = [x for x in win.design.elements if x is not e]
+    assert len(win.design.elements) == 2 and e.name == "logo, contours" and shading[0].name == "logo, shading"
+    assert e.group and e.group == shading[0].group
+    layers = win.design.layers
+    assert [ly.color for ly in layers] == ["#2563eb", "#000000"]               # the shading first
+    assert win.design.layer_of(e).color == "#000000" and win.design.layer_of(shading[0]).color == "#2563eb"
+    assert win.selection == [e, shading[0]]
+    win.undo()
+    assert win.design.elements == [] and len(win.design.layers) == 1
 
 
 def test_a_big_drawing_works_its_job_out_after_the_clicks(win, tmp_path, monkeypatch):
@@ -1960,11 +1981,22 @@ def test_the_picture_window_shows_the_fields_of_its_style_and_a_preview(win, tmp
     img = picture_import.load_image(_gradient_png(tmp_path / "g.png"))
     dlg = picture_import.picture_dialog(win, img, show=False)
     rows = {key: w for key, _l, w in dlg.rows}
-    shown = lambda key: not (rows[key] if key in ("lift", "joined", "invert") else rows[key].parentWidget()).isHidden()  # noqa: E731
+    shown = lambda key: not (rows[key] if key in ("lift", "joined", "invert", "two_colours") else rows[key].parentWidget()).isHidden()  # noqa: E731
     dlg.show()
     assert shown("strength") and shown("joined") and not shown("angle")
     dlg.style.setCurrentIndex(dlg.style.findData("hatching"))
     assert shown("angle") and not shown("strength") and not shown("joined") and not shown("lift")
+    assert not shown("edges") and not shown("two_colours")
+    dlg.style.setCurrentIndex(dlg.style.findData("sketch"))
+    assert shown("edges") and shown("angle") and not shown("strength") and not shown("lift")
+    rows["two_colours"].setChecked(True)
+    assert shown("contour_color") and shown("shade_color")
+    assert _wait_for(lambda: dlg.preview._colors == ("#000000", "#2563eb"))
+    rows["two_colours"].setChecked(False)
+    assert not shown("shade_color")
+    assert _wait_for(lambda: not dlg.preview._pattern.isEmpty() and "mm" in dlg.status.text())
+    assert dlg.values_now()["style"] == "sketch" and dlg.values_now()["edges"] == 50.0
+    dlg.previewer.wait()
     dlg.style.setCurrentIndex(dlg.style.findData("spiral"))
     assert shown("lift") and not shown("joined")
     assert _wait_for(lambda: not dlg.preview._pattern.isEmpty() and "mm" in dlg.status.text())

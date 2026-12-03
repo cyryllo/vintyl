@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-11-30 21:54+0100\n"
+"POT-Creation-Date: 2026-12-03 20:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -152,6 +152,14 @@ msgid "%s was saved by a newer Vintyl; please update Vintyl to open it."
 msgstr ""
 
 #, python-format
+msgid "%s, contours"
+msgstr ""
+
+#, python-format
+msgid "%s, shading"
+msgstr ""
+
+#, python-format
 msgid "%s: unknown units %s."
 msgstr ""
 
@@ -223,8 +231,8 @@ msgid "A path has a point that is not a number."
 msgstr ""
 
 msgid ""
-"A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral or "
-"hatching"
+"A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral, "
+"hatching or a sketch"
 msgstr ""
 
 msgid ""
@@ -248,7 +256,7 @@ msgid ""
 msgstr ""
 
 #, python-format
-msgid "About %.1f min at %g mm/s"
+msgid "About %(time)s at %(speed)g mm/s"
 msgstr ""
 
 msgid "About Vintyl"
@@ -478,6 +486,12 @@ msgid "Connects as"
 msgstr ""
 
 msgid "Content"
+msgstr ""
+
+msgid "Contours"
+msgstr ""
+
+msgid "Contours' colour"
 msgstr ""
 
 msgid "Contrast"
@@ -1026,6 +1040,11 @@ msgid "Honeycomb"
 msgstr ""
 
 msgid "How big each shape is (its longer side)"
+msgstr ""
+
+msgid ""
+"How faint an edge of the picture still gets a contour line: higher draws "
+"more of them; 0: no contours, only the hatching"
 msgstr ""
 
 msgid ""
@@ -1898,6 +1917,9 @@ msgstr ""
 msgid "Settings…"
 msgstr ""
 
+msgid "Shading's colour"
+msgstr ""
+
 msgid "Shaft width (%)"
 msgstr ""
 
@@ -1935,6 +1957,9 @@ msgid "Size"
 msgstr ""
 
 msgid "Size (mm)"
+msgstr ""
+
+msgid "Sketch"
 msgstr ""
 
 msgid "Skip this colour"
@@ -2310,6 +2335,9 @@ msgstr ""
 msgid ""
 "Turns smaller than this count as straight: the knife is turned only at "
 "sharper corners, so curves are cut smoothly"
+msgstr ""
+
+msgid "Two colours: the contours with one pen, the shading with another"
 msgstr ""
 
 msgid "Two or more parts are needed to lay them out."

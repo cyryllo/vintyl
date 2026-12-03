@@ -48,6 +48,7 @@ class Job:
     travel_mm: float          # knife up, from the origin and back
     paths: int
     knife_paths: list = None  # what the knife does, in order, material mm (for the preview)
+    seconds: float = None     # how long the cutter takes (estimate_seconds); None without a speed
 
     def save(self, path):
         # ASCII only: these languages have no other characters, and the
@@ -133,6 +134,34 @@ def to_machine(polylines, profile, bounds):
     return out
 
 
+def move_seconds(mm, speed_mm_s, accel_mm_s2):
+    """Seconds for one straight move that starts and ends at rest: up to
+    speed, on, and down again; a short one never gets to the speed."""
+    if mm <= 0:
+        return 0.0
+    if mm >= speed_mm_s * speed_mm_s / accel_mm_s2:
+        return mm / speed_mm_s + speed_mm_s / accel_mm_s2
+    return 2.0 * math.sqrt(mm / accel_mm_s2)
+
+
+def estimate_seconds(moves_mm, lifts, profile):
+    """How long the cutter takes: every move (mm) from rest to rest at the
+    profile's speed and acceleration, plus lift_s for each lift and each
+    lowering of the tool. None when the speed is not known. The length
+    divided by the speed is far too little for a traced picture: its paths
+    are thousands of pieces a fraction of a mm long."""
+    if not profile.speed_cm_s:
+        return None
+    speed = profile.speed_cm_s * 10.0
+    return sum(move_seconds(mm, speed, profile.accel_mm_s2) for mm in moves_mm) + lifts * profile.lift_s
+
+
+def hms(seconds):
+    """A time as h:mm:ss, e.g. 552 -> "0:09:12"."""
+    s = int(round(seconds))
+    return "%d:%02d:%02d" % (s // 3600, s // 60 % 60, s % 60)
+
+
 def _round(v):
     # half away from zero, the same for every cutter; Python's round()
     # rounds halves to even
@@ -196,6 +225,7 @@ def build_job(polylines, profile, groups=None, inside_first=False, align_bounds=
     parts = [enc.begin()]
     pos = (0, 0)
     cut = travel = 0.0
+    moves = []                       # mm of every move, for the time estimate
     for i, pts in enumerate(unit_polys):
         if i:
             # lift the knife where it is before travelling to the next path.
@@ -204,14 +234,18 @@ def build_job(polylines, profile, groups=None, inside_first=False, align_bounds=
             # costs one short command and is the same move on every cutter.
             parts.append(enc.move(pos[0], pos[1], False))
         travel += math.dist(pos, pts[0])
+        moves.append(math.dist(pos, pts[0]) / scale)
         parts.append(enc.move(pts[0][0], pts[0][1], False))
         for a, b in zip(pts, pts[1:]):
             cut += math.dist(a, b)
+            moves.append(math.dist(a, b) / scale)
             parts.append(enc.move(b[0], b[1], True))
         pos = pts[-1]
     travel += math.dist(pos, (0, 0))
+    moves.append(math.dist(pos, (0, 0)) / scale)
     parts.append(enc.end(pos[0], pos[1]))
 
     return Job(text="".join(parts), extension=enc.extension, bounds_mm=bounds,
                cut_mm=cut / scale, travel_mm=travel / scale, paths=len(unit_polys),
-               knife_paths=polys)
+               knife_paths=polys,
+               seconds=estimate_seconds(moves, 2 * len(unit_polys), profile))

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-11-30 21:54+0100\n"
+"POT-Creation-Date: 2026-12-03 20:49+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -159,6 +159,14 @@ msgstr ""
 "aktualisieren, um es zu öffnen."
 
 #, python-format
+msgid "%s, contours"
+msgstr "%s, Konturen"
+
+#, python-format
+msgid "%s, shading"
+msgstr "%s, Schattierung"
+
+#, python-format
 msgid "%s: unknown units %s."
 msgstr "%s: unbekannte Einheiten %s."
 
@@ -239,11 +247,11 @@ msgid "A path has a point that is not a number."
 msgstr "Ein Pfad hat einen Punkt, der keine Zahl ist."
 
 msgid ""
-"A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral or "
-"hatching"
+"A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral, "
+"hatching or a sketch"
 msgstr ""
-"Ein Foto oder Bild (PNG, JPG), mit dem Stift gezeichnet: Wellen, Spirale "
-"oder Schraffur"
+"Ein Foto oder Bild (PNG, JPG), mit dem Stift gezeichnet: Wellen, Spirale,"
+" Schraffur oder Skizze"
 
 msgid ""
 "A picture is drawn with the pen: with the knife it would cut the material"
@@ -273,8 +281,8 @@ msgstr ""
 "Restfolie darin lässt sich in einem Stück abziehen"
 
 #, python-format
-msgid "About %.1f min at %g mm/s"
-msgstr "Etwa %.1f min bei %g mm/s"
+msgid "About %(time)s at %(speed)g mm/s"
+msgstr "Etwa %(time)s bei %(speed)g mm/s"
 
 msgid "About Vintyl"
 msgstr "Über Vintyl"
@@ -512,6 +520,12 @@ msgstr "Verbindet sich als"
 
 msgid "Content"
 msgstr "Inhalt"
+
+msgid "Contours"
+msgstr "Konturen"
+
+msgid "Contours' colour"
+msgstr "Farbe der Konturen"
 
 msgid "Contrast"
 msgstr "Kontrast"
@@ -1111,6 +1125,13 @@ msgstr "Waben"
 
 msgid "How big each shape is (its longer side)"
 msgstr "Wie groß jede Form ist (ihre längere Seite)"
+
+msgid ""
+"How faint an edge of the picture still gets a contour line: higher draws "
+"more of them; 0: no contours, only the hatching"
+msgstr ""
+"Wie schwach eine Kante des Bildes noch eine Konturlinie bekommt: höher "
+"zeichnet mehr davon; 0: keine Konturen, nur die Schraffur"
 
 msgid ""
 "How far the blade tip trails the holder's axis. A 45° blade: usually "
@@ -2060,6 +2081,9 @@ msgstr "Einstellungen"
 msgid "Settings…"
 msgstr "Einstellungen…"
 
+msgid "Shading's colour"
+msgstr "Farbe der Schattierung"
+
 msgid "Shaft width (%)"
 msgstr "Schaftbreite (%)"
 
@@ -2107,6 +2131,9 @@ msgstr "Größe"
 
 msgid "Size (mm)"
 msgstr "Größe (mm)"
+
+msgid "Sketch"
+msgstr "Skizze"
 
 msgid "Skip this colour"
 msgstr "Diese Farbe überspringen"
@@ -2549,6 +2576,11 @@ msgid ""
 msgstr ""
 "Kleinere Richtungswechsel gelten als gerade: das Messer wird nur an "
 "schärferen Ecken gedreht, damit Kurven glatt geschnitten werden"
+
+msgid "Two colours: the contours with one pen, the shading with another"
+msgstr ""
+"Zwei Farben: die Konturen mit einem Stift, die Schattierung mit einem "
+"anderen"
 
 msgid "Two or more parts are needed to lay them out."
 msgstr "Zum Anordnen werden zwei oder mehr Teile gebraucht."
@@ -2995,4 +3027,16 @@ msgstr "← Y quer, mm"
 #~ "gezeichnet: mit dem Messer würde es "
 #~ "das Material in Streifen schneiden. "
 #~ "Werkzeug auf den Stift umstellen?"
+
+#~ msgid "About %.1f min at %g mm/s"
+#~ msgstr "Etwa %.1f min bei %g mm/s"
+
+#~ msgid ""
+#~ "A photo or a picture (PNG, JPG)"
+#~ " drawn with the pen: waves, a "
+#~ "spiral or hatching"
+#~ msgstr ""
+#~ "Ein Foto oder Bild (PNG, JPG), mit"
+#~ " dem Stift gezeichnet: Wellen, Spirale "
+#~ "oder Schraffur"
 

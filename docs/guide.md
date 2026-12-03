@@ -98,7 +98,8 @@ material, lets you draw and edit them, and sends the job to the cutter. This gui
     the same menu as on the sheet.
   - **Cutter**: the cutter, its state, the tool (knife or marker pen) and
     the material, with the force and speed to set.
-  - **Job**: the length cut and the travel, and the job's switches.
+  - **Job**: the length cut and the travel, about how long the cutter
+    will take (h:mm:ss, at the material's speed), and the job's switches.
   - At the bottom, always in sight: **Start**, **Save .hpgl** and
     **Knife test**.
 - **The sheet**: the material as it lies in the cutter, seen from above.
@@ -379,22 +380,34 @@ draws the fill: **As the shape**, another colour of the design, or
 
 **A picture as a drawing.** File → **Open a picture as a drawing…** (or
 Open, choosing a PNG, JPG, BMP, GIF or WebP) draws a photo or a picture with
-the pen, its light and dark made of lines, in one of three styles:
+the pen, its light and dark made of lines, in one of four styles:
 - **Waves**: rows of lines that wobble like a seismograph's trace, higher
   and faster where the picture is darker;
 - **Spiral**: one line from the middle outwards, wobbling the same way;
 - **Hatching**: as an engraving: light parts stay empty, darker ones get
-  lines in one direction, darker still a second and a third across.
+  lines in one direction, darker still a second and a third across;
+- **Sketch**: contour lines along the picture's edges, and its dark
+  areas hatched (areas only: a thin line of the picture stays a contour).
+  Best for a picture with black and grey areas: a comic, a poster, a
+  photo. A drawing made only of thin lines gets each line twice, one
+  contour on each side.
 
 Set the **width** (the height follows the picture), the **line spacing**
 (not less than the pen's width; smaller gives more detail and takes longer),
-the waves' **height** and **density** or the hatching's **angle**, and the
-**contrast** and **brightness**. **Invert** draws the light parts instead
+the waves' **height** and **density** or the hatching's **angle**, the
+sketch's **contours** (higher: fainter edges get a line too; 0: only the
+hatching), and the **contrast** and **brightness**. **Invert** draws the light parts instead
 of the dark; the pen can **lift where the picture is white**, and the waves
 can be **one line**, joined at the edges. The preview shows the lines, the
 size and how many metres the pen will draw. A transparent part of the
 picture is paper. The lines go in as one element: move it, resize it, give
 it a colour as any other.
+
+A sketch can be drawn in **two colours**: switch it on and choose the
+contours' colour and the shading's. It goes in as two elements, grouped,
+each in a colour of its own (see [10. Colours](#s10)): the shading is drawn
+first, then the cutter waits for the pen to be changed, and the contours go
+on top.
 
 ![A picture as a drawing: waves]({{ img }}picture.png)
 

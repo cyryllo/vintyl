@@ -1,5 +1,29 @@
 # Changes
 
+## Next
+
+A sketch from a picture, in one or two colours, and a time estimate that
+comes close.
+
+**Pictures**
+- Sketch, a fourth style for a picture as a drawing: contour lines along the picture's edges (Canny's
+  edge finder, in a simple form) and its dark areas hatched, from darker than the plain hatching's and
+  only where the area around is dark too, so a thin line of the picture stays a contour. Contours: how
+  faint an edge still gets a line (0: only the hatching). The lines are drawn nearest next, so the pen
+  travels little (a comic of 150 mm: about 4 m of travel). Good for a picture with black and grey
+  areas; a drawing made only of thin lines gets each line twice.
+- Two colours for a sketch: the contours with one pen, the shading with another. It goes in as two
+  grouped elements, each in a colour layer of its colour (one there already, or a new one); the
+  shading is drawn first, the contours on top. The preview shows both colours.
+
+**Fixed**
+- The time the cutter takes was far too short: 0.8 min for a traced picture that took 9.2 min on the
+  KI-375A. It was the length divided by the speed; a traced picture is thousands of pieces a fraction
+  of a mm long, on which the cutter never gets to its speed, and the pen is lifted and lowered at
+  every path. Now each move is worked out from rest to rest with the cutter's acceleration, and each
+  lift and lowering is counted (two new values of a cutter profile, `accel_mm_s2` and `lift_s`, fitted
+  on the KI-375A with a pen). The time is shown as h:mm:ss ("About 0:09:12 at 300 mm/s").
+
 ## 0.9.4
 
 The applications menu starts the newest Vintyl, and Vintyl is in the APT repository.

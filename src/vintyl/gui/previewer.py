@@ -10,7 +10,7 @@ result that is already old when it arrives is dropped.
 Copyright (C) 2026 Vintyl contributors
 Licensed under the GNU General Public License v3 or later. See LICENSE.
 """
-from PySide6.QtCore import QObject, QThread, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QThread, QTimer, Signal
 
 
 class _Job(QThread):
@@ -43,6 +43,12 @@ class Previewer(QObject):
         self._job = None
         self._token = 0
         self._jobs = []
+        # a thread torn down while it still works crashes the program: before
+        # the program ends, and before this object goes, the running ones finish
+        app = QCoreApplication.instance()
+        if app is not None:
+            app.aboutToQuit.connect(self.wait)
+        self.destroyed.connect(lambda *_a, jobs=self._jobs: [j.wait() for j in list(jobs)])
 
     def request(self, func):
         """Work out func() in the background soon; replaces an earlier request."""
@@ -58,7 +64,7 @@ class Previewer(QObject):
         self._token += 1
         job = _Job(self._token, func)
         job.done.connect(self._done)
-        self._jobs = [j for j in self._jobs if j.isRunning()] + [job]
+        self._jobs[:] = [j for j in self._jobs if j.isRunning()] + [job]
         self._job = job
         self.busy.emit(True)
         job.start()
@@ -81,4 +87,4 @@ class Previewer(QObject):
         self._pending = None
         for j in self._jobs:
             j.wait()
-        self._jobs = []
+        self._jobs.clear()

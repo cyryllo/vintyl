@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-11-30 21:54+0100\n"
+"POT-Creation-Date: 2026-12-03 20:49+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -157,6 +157,14 @@ msgid "%s was saved by a newer Vintyl; please update Vintyl to open it."
 msgstr "%s foi salvo por um Vintyl mais novo; atualize o Vintyl para abri-lo."
 
 #, python-format
+msgid "%s, contours"
+msgstr "%s, contornos"
+
+#, python-format
+msgid "%s, shading"
+msgstr "%s, sombreado"
+
+#, python-format
 msgid "%s: unknown units %s."
 msgstr "%s: unidades desconhecidas %s."
 
@@ -236,11 +244,11 @@ msgid "A path has a point that is not a number."
 msgstr "Um caminho tem um ponto que não é um número."
 
 msgid ""
-"A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral or "
-"hatching"
+"A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral, "
+"hatching or a sketch"
 msgstr ""
-"Uma foto ou imagem (PNG, JPG) desenhada com a caneta: ondas, espiral ou "
-"hachura"
+"Uma foto ou imagem (PNG, JPG) desenhada com a caneta: ondas, espiral, "
+"hachura ou esboço"
 
 msgid ""
 "A picture is drawn with the pen: with the knife it would cut the material"
@@ -270,8 +278,8 @@ msgstr ""
 "vinil excedente dentro dele sai inteiro"
 
 #, python-format
-msgid "About %.1f min at %g mm/s"
-msgstr "Cerca de %.1f min a %g mm/s"
+msgid "About %(time)s at %(speed)g mm/s"
+msgstr "Cerca de %(time)s a %(speed)g mm/s"
 
 msgid "About Vintyl"
 msgstr "Sobre o Vintyl"
@@ -509,6 +517,12 @@ msgstr "Conecta-se como"
 
 msgid "Content"
 msgstr "Conteúdo"
+
+msgid "Contours"
+msgstr "Contornos"
+
+msgid "Contours' colour"
+msgstr "Cor dos contornos"
 
 msgid "Contrast"
 msgstr "Contraste"
@@ -1099,6 +1113,13 @@ msgstr "Colmeia"
 
 msgid "How big each shape is (its longer side)"
 msgstr "O tamanho de cada forma (o lado maior)"
+
+msgid ""
+"How faint an edge of the picture still gets a contour line: higher draws "
+"more of them; 0: no contours, only the hatching"
+msgstr ""
+"Quão fraca uma borda da imagem pode ser e ainda ganhar uma linha de "
+"contorno: mais alto desenha mais; 0: sem contornos, só a hachura"
 
 msgid ""
 "How far the blade tip trails the holder's axis. A 45° blade: usually "
@@ -2044,6 +2065,9 @@ msgstr "Configurações"
 msgid "Settings…"
 msgstr "Configurações…"
 
+msgid "Shading's colour"
+msgstr "Cor do sombreado"
+
 msgid "Shaft width (%)"
 msgstr "Largura da haste (%)"
 
@@ -2088,6 +2112,9 @@ msgstr "Tamanho"
 
 msgid "Size (mm)"
 msgstr "Tamanho (mm)"
+
+msgid "Sketch"
+msgstr "Esboço"
 
 msgid "Skip this colour"
 msgstr "Pular esta cor"
@@ -2521,6 +2548,9 @@ msgid ""
 msgstr ""
 "Curvas menores que isso contam como retas: a lâmina só é girada em cantos"
 " mais fechados, para as curvas saírem suaves"
+
+msgid "Two colours: the contours with one pen, the shading with another"
+msgstr "Duas cores: os contornos com uma caneta, o sombreado com outra"
 
 msgid "Two or more parts are needed to lay them out."
 msgstr "São necessárias duas ou mais peças para dispô-las."
@@ -2964,4 +2994,16 @@ msgstr "← Y na largura, mm"
 #~ "caneta: com a lâmina cortaria o "
 #~ "material em tiras. Trocar a ferramenta"
 #~ " para a caneta?"
+
+#~ msgid "About %.1f min at %g mm/s"
+#~ msgstr "Cerca de %.1f min a %g mm/s"
+
+#~ msgid ""
+#~ "A photo or a picture (PNG, JPG)"
+#~ " drawn with the pen: waves, a "
+#~ "spiral or hatching"
+#~ msgstr ""
+#~ "Uma foto ou imagem (PNG, JPG) "
+#~ "desenhada com a caneta: ondas, espiral"
+#~ " ou hachura"
 

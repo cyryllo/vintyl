@@ -98,7 +98,8 @@ plotera. Instrukcja dotyczy wersji 0.9.4.
     co na arkuszu.
   - **Ploter**: ploter, jego stan, narzędzie (nóż albo pisak) i materiał,
     z naciskiem i prędkością do ustawienia.
-  - **Zadanie**: długość cięcia, przejazdy i przełączniki zadania.
+  - **Zadanie**: długość cięcia, przejazdy, ile mniej więcej potrwa praca
+    plotera (h:mm:ss, przy prędkości materiału) i przełączniki zadania.
   - Na dole, zawsze na wierzchu: **Start**, **Zapisz .hpgl** i **Test noża**.
 - **Arkusz**: materiał tak, jak leży w ploterze, widziany z góry.
   **Punkt zerowy** (0, 0) to pomarańczowy krzyżyk w prawym dolnym rogu, tam
@@ -384,24 +385,36 @@ projektu albo **Nowy kolor…**, np. czarny kontur i różowe wypełnienie
 
 **Obraz jako rysunek.** Plik → **Otwórz obraz jako rysunek…** (albo
 Otwórz i wybór pliku PNG, JPG, BMP, GIF lub WebP) rysuje zdjęcie albo obraz
-pisakiem: jego jasne i ciemne miejsca zrobione z linii, w jednym z trzech
+pisakiem: jego jasne i ciemne miejsca zrobione z linii, w jednym z czterech
 stylów:
 - **Fale**: rzędy linii, które drgają jak zapis sejsmografu, wyżej i
   gęściej tam, gdzie obraz jest ciemniejszy;
 - **Spirala**: jedna linia od środka na zewnątrz, drgająca tak samo;
 - **Kreskowanie**: jak rycina: jasne miejsca zostają puste, ciemniejsze
   dostają linie w jednym kierunku, jeszcze ciemniejsze drugi i trzeci na
-  krzyż.
+  krzyż;
+- **Szkic**: linie konturów wzdłuż krawędzi obrazu, a jego ciemne obszary
+  pokreskowane (tylko obszary: cienka kreska obrazu zostaje konturem).
+  Najlepszy do obrazu z czarnymi i szarymi plamami: komiksu, plakatu,
+  zdjęcia. Rysunek z samych cienkich kresek dostaje każdą kreskę podwójnie,
+  po konturze z każdej strony.
 
 Ustaw **szerokość** (wysokość wynika z obrazu), **odstęp linii** (nie mniej
 niż grubość pisaka; mniejszy daje więcej szczegółów i dłuższe rysowanie),
-**wysokość** i **gęstość fal** albo **kąt** kreskowania oraz **kontrast** i
-**jasność**. **Odwróć** rysuje jasne miejsca zamiast ciemnych; pisak może
+**wysokość** i **gęstość fal** albo **kąt** kreskowania, **kontury** szkicu
+(więcej: linię dostają też słabsze krawędzie; 0: samo kreskowanie) oraz
+**kontrast** i **jasność**. **Odwróć** rysuje jasne miejsca zamiast ciemnych; pisak może
 się **podnosić tam, gdzie obraz jest biały**, a fale mogą być **jedną
 linią** połączoną na brzegach. Podgląd pokazuje linie, rozmiar i ile metrów
 narysuje pisak. Przezroczysta część obrazu to papier. Linie trafiają do
 projektu jako jeden element: można go przesuwać, zmieniać rozmiar i dać mu
 kolor jak każdemu innemu.
+
+Szkic można narysować w **dwóch kolorach**: włącz to i wybierz kolor
+konturów i kolor cieniowania. Trafia do projektu jako dwa zgrupowane
+elementy, każdy w swoim kolorze (zob. [10. Kolory](#s10)): najpierw
+rysowane jest cieniowanie, potem ploter czeka na zmianę pisaka, a kontury
+idą na wierzch.
 
 ![Obraz jako rysunek: fale]({{ img }}picture.png)
 

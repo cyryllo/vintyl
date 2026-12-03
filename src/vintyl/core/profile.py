@@ -69,6 +69,15 @@ class Profile:
     force_g: float | None = None
     pen: int = 1                     # HPGL SP
 
+    # the time estimate (job.Job.seconds): the cutter speeds up and slows down
+    # again on every straight piece of a path (traced pictures are thousands of
+    # pieces a fraction of a mm long: the speed is never reached), and lifts and
+    # lowers the knife or pen at every path. Fitted on the KI-375A with a pen
+    # on 3.12.2026: 25 426 moves, 1832 lifts and lowerings, 9.2 min at 300 mm/s
+    # (length / speed alone said 0.8 min).
+    accel_mm_s2: float = 6000.0
+    lift_s: float = 0.09             # one lift or one lowering
+
     # sending (used from step 2 of the plan on)
     chunk_bytes: int = 64
     pacing: str = "time"             # none / time (wait for the estimated move time)
@@ -99,6 +108,8 @@ class Profile:
             need(_number(v) and v >= 0, key + " must be 0 or more")
         need(_number(self.corner_deg) and 0 <= self.corner_deg < 90, "corner_deg must be from 0 to 90")
         need(self.speed_cm_s is None or _positive(self.speed_cm_s), "speed_cm_s must be above 0 or left out")
+        need(_positive(self.accel_mm_s2), "accel_mm_s2 must be a number above 0")
+        need(_number(self.lift_s) and self.lift_s >= 0, "lift_s must be 0 or more")
         need(self.force_g is None or _positive(self.force_g), "force_g must be above 0 or left out")
         need(isinstance(self.pen, int) and self.pen >= 0, "pen must be a whole number, 0 or more")
         need(isinstance(self.chunk_bytes, int) and self.chunk_bytes > 0, "chunk_bytes must be a whole number above 0")

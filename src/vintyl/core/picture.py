@@ -5,7 +5,12 @@ A picture drawn with a pen: its light and dark made of lines, in three styles.
   faster where the picture is darker ("squiggle" drawings);
 - spiral: one line from the middle outwards, wobbling the same way;
 - hatching: parallel lines, as an engraving: light parts stay empty, darker
-  ones get lines in one direction, darker still a second and a third across.
+  ones get lines in one direction, darker still a second and a third across;
+- sketch: the picture's edges as contour lines (Canny's edge finder, in a
+  simple form) and its dark areas hatched (only areas, not thin lines: a
+  line drawing keeps its lines as contours). Good for a picture with black
+  and grey areas (a comic, a poster, a photo); a drawing made of thin
+  lines gets each line twice, one contour on each side.
 
 The picture comes in as a Grey: rows of darkness (0 white .. 1 black), so
 this module needs no Qt; the window reads the file and scales it to about
@@ -20,11 +25,15 @@ import math
 
 from . import curves
 
-STYLES = ("waves", "spiral", "hatching")
+STYLES = ("waves", "spiral", "hatching", "sketch")
 STEP_MM = 0.2                  # how far apart the points along a line are worked out
 SIMPLIFY_MM = 0.02             # points closer than this to a straight line are dropped
 HATCH_LEVELS = (0.2, 0.45, 0.7)        # darkness from which the 1st, 2nd and 3rd direction is drawn
 HATCH_ANGLES = (0.0, 90.0, -45.0)      # the directions: the base angle, across it, between
+SKETCH_PIXEL_MM = 0.2          # the sketch's contours are found at about this size of a pixel
+SKETCH_LEVELS = (0.35, 0.6, 0.85)      # its hatching: from darker than the plain hatching's
+SKETCH_TONE_MM = 1.0           # an area is hatched when about this much around it is dark too
+SKETCH_MIN_MM = 1.0            # shorter contours are left out (grain)
 
 
 class Grey:
@@ -231,6 +240,221 @@ def _inside(ox, oy, dx, dy, w, h):
     return (t0, t1) if t1 - t0 > STEP_MM else None
 
 
+# ---- sketch -------------------------------------------------------------------------------
+
+def _blur(rows, sigma):
+    """The rows blurred (Gaussian, sigma in pixels), the edges repeated."""
+    if sigma <= 0:
+        return rows
+    r = max(1, int(math.ceil(2.5 * sigma)))
+    kernel = [math.exp(-(i * i) / (2.0 * sigma * sigma)) for i in range(-r, r + 1)]
+    total = sum(kernel)
+    kernel = [k / total for k in kernel]
+
+    def one(line):
+        n = len(line)
+        padded = [line[0]] * r + list(line) + [line[-1]] * r
+        return [sum(k * padded[x + j] for j, k in enumerate(kernel)) for x in range(n)]
+    across = [one(row) for row in rows]
+    down = [one(col) for col in zip(*across)]
+    return [list(row) for row in zip(*down)]
+
+
+def _edges(rows, high, low):
+    """Edge pixels (x, y) of a picture (Canny): the slope (Sobel), only its
+    peaks across the edge, the strong ones and the weak ones joined to them."""
+    h, w = len(rows), len(rows[0])
+    mag = [[0.0] * w for _ in range(h)]
+    way = [[0] * w for _ in range(h)]
+    for y in range(1, h - 1):
+        a, b, c = rows[y - 1], rows[y], rows[y + 1]
+        for x in range(1, w - 1):
+            gx = (a[x + 1] + 2 * b[x + 1] + c[x + 1]) - (a[x - 1] + 2 * b[x - 1] + c[x - 1])
+            gy = (c[x - 1] + 2 * c[x] + c[x + 1]) - (a[x - 1] + 2 * a[x] + a[x + 1])
+            m = math.hypot(gx, gy) / 4.0
+            mag[y][x] = m
+            if m:
+                t = math.degrees(math.atan2(gy, gx)) % 180.0
+                way[y][x] = 0 if t < 22.5 or t >= 157.5 else 1 if t < 67.5 else 2 if t < 112.5 else 3
+    across = ((1, 0), (1, 1), (0, 1), (-1, 1))
+    strong, weak = [], set()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            m = mag[y][x]
+            if m < low:
+                continue
+            dx, dy = across[way[y][x]]
+            if m < mag[y + dy][x + dx] or m < mag[y - dy][x - dx]:
+                continue                                  # not the peak across the edge
+            if m >= high:
+                strong.append((x, y))
+            else:
+                weak.add((x, y))
+    keep = set(strong)
+    todo = list(strong)
+    while todo:
+        x, y = todo.pop()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                q = (x + dx, y + dy)
+                if q in weak and q not in keep:
+                    keep.add(q)
+                    todo.append(q)
+    return keep
+
+
+def _chains(pixels):
+    """Neighbouring pixels followed into polylines: from the ends first, then
+    the rings. A side neighbour goes before a diagonal one, so a walk
+    follows the line and not its corners."""
+    left = set(pixels)
+    steps = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1))
+
+    def next_of(p):
+        for dx, dy in steps:
+            q = (p[0] + dx, p[1] + dy)
+            if q in left:
+                return q
+        return None
+
+    def walk(p):
+        line = [p]
+        left.discard(p)
+        q = next_of(p)
+        while q is not None:
+            left.discard(q)
+            line.append(q)
+            q = next_of(q)
+        return line
+
+    def ends(p):
+        return sum(1 for dx, dy in steps if (p[0] + dx, p[1] + dy) in left)
+    out = []
+    for p in sorted(pixels, key=lambda q: (q[1], q[0])):
+        if p in left and ends(p) <= 1:
+            out.append(walk(p))
+    while left:
+        out.append(walk(min(left, key=lambda q: (q[1], q[0]))))
+    return out
+
+
+def _smoothed(points, reach=2):
+    """A line of pixel centres without its stair steps: each point the
+    average of its neighbours up to reach either side. An open line keeps
+    its ends; a ring (its end next to its start) wraps round and comes out
+    closed."""
+    n = len(points)
+    if n < 2 * reach + 2:
+        return points
+    closed = n > 8 and math.dist(points[0], points[-1]) <= 1.5 * math.dist(points[0], points[1])
+    out = []
+    for i in range(n):
+        if not closed and (i < reach or i >= n - reach):
+            out.append(points[i])
+            continue
+        xs = ys = 0.0
+        for j in range(i - reach, i + reach + 1):
+            px, py = points[j % n]
+            xs += px
+            ys += py
+        out.append((xs / (2 * reach + 1), ys / (2 * reach + 1)))
+    if closed:
+        out.append(out[0])
+    return out
+
+
+def _nearest_order(polys, start=(0.0, 0.0), cell=5.0):
+    """The polylines in drawing order: always the nearest next one, from its
+    nearer end. Their ends are kept in a grid of cells (mm), so thousands of
+    lines are ordered quickly."""
+    grid = {}
+    for i, p in enumerate(polys):
+        for end in (0, -1):
+            x, y = p[end]
+            grid.setdefault((int(x // cell), int(y // cell)), []).append((i, end))
+    if not grid:
+        return []
+    reach = max(max(abs(cx), abs(cy)) for cx, cy in grid) + 2
+    left = set(range(len(polys)))
+    out, (x, y) = [], start
+    while left:
+        cx, cy = int(x // cell), int(y // cell)
+        best = None
+        r = 0
+        while best is None or best[0] > ((r - 1) * cell) ** 2:
+            if r > reach + abs(cx) + abs(cy):
+                break
+            for gx in range(cx - r, cx + r + 1):
+                for gy in (range(cy - r, cy + r + 1) if gx in (cx - r, cx + r) else (cy - r, cy + r)):
+                    items = grid.get((gx, gy))
+                    if not items:
+                        continue
+                    items[:] = [t for t in items if t[0] in left]
+                    for i, end in items:
+                        px, py = polys[i][end]
+                        d = (px - x) ** 2 + (py - y) ** 2
+                        if best is None or d < best[0]:
+                            best = (d, i, end)
+            r += 1
+        _d, i, end = best
+        left.discard(i)
+        p = polys[i] if end == 0 else polys[i][::-1]
+        out.append(p)
+        x, y = p[-1]
+    return out
+
+
+def _smaller(rows, cols):
+    """The picture averaged down to cols pixels across (and as many down as keeps its shape)."""
+    h, w = len(rows), len(rows[0])
+    if cols >= w:
+        return rows
+    n_rows = max(1, int(round(cols * h / w)))
+    out = []
+    for j in range(n_rows):
+        y0, y1 = j * h // n_rows, max(j * h // n_rows + 1, (j + 1) * h // n_rows)
+        line = []
+        for i in range(cols):
+            x0, x1 = i * w // cols, max(i * w // cols + 1, (i + 1) * w // cols)
+            total = sum(sum(rows[y][x0:x1]) for y in range(y0, y1))
+            line.append(total / ((y1 - y0) * (x1 - x0)))
+        out.append(line)
+    return out
+
+
+def sketch(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0):
+    """A sketch: contour lines along the picture's edges and its dark areas
+    hatched as an engraving (sketch_parts), as one drawing: polylines in mm,
+    always the nearest next (a pen draws them in this order)."""
+    contours, shading = sketch_parts(grey, width_mm, spacing, angle, edges)
+    return _nearest_order(contours + shading)
+
+
+def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0):
+    """(contours, shading): a sketch's contour lines along the picture's
+    edges and its dark areas hatched (hatching, from SKETCH_LEVELS), each
+    in drawing order (the nearest next), for two pens. grey: the picture at
+    about SKETCH_PIXEL_MM a pixel; edges: 0..100, how faint an edge still
+    becomes a contour (0: no contours). Polylines in mm."""
+    w, h = size_of(grey, width_mm)
+    k = w / grey.width
+    contours = []
+    if edges > 0:
+        high = max(0.02, 0.45 - 0.004 * min(100.0, edges))      # 50 -> 0.25 (darkness per pixel)
+        soft = _blur(grey.rows, 1.2)
+        for chain in _chains(_edges(soft, high, high * 0.4)):
+            line = _smoothed([((x + 0.5) * k, (y + 0.5) * k) for x, y in chain])
+            if _length(line) >= SKETCH_MIN_MM:
+                contours.append(curves.simplify(line, 0.05))
+    # the hatching: about two pixels a line; an area, not a thin line: the darkness is
+    # what is dark here and all around (a thin line is light on average)
+    rows = _smaller(grey.rows, max(8, int(2 * w / max(spacing, 0.05))))
+    around = _blur(rows, SKETCH_TONE_MM / (w / len(rows[0])))
+    tone = Grey([[min(a, b) for a, b in zip(r1, r2)] for r1, r2 in zip(rows, around)])
+    shading = hatching(tone, width_mm, spacing=spacing, angle=angle, levels=SKETCH_LEVELS)
+    return _nearest_order(contours), _nearest_order(shading)
+
+
 def draw(style, grey, width_mm, **values):
     """The lines of a picture in a style (STYLES), with its values."""
     if style == "waves":
@@ -242,4 +466,7 @@ def draw(style, grey, width_mm, **values):
     if style == "hatching":
         keys = ("spacing", "angle")
         return hatching(grey, width_mm, **{k: values[k] for k in keys if k in values})
+    if style == "sketch":
+        keys = ("spacing", "angle", "edges")
+        return sketch(grey, width_mm, **{k: values[k] for k in keys if k in values})
     raise ValueError("no such style: %r" % (style,))

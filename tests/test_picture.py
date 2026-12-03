@@ -1,6 +1,6 @@
 """
-A picture drawn with a pen (vintyl.core.picture): waves, a spiral and
-hatching follow the picture's light and dark and stay inside it.
+A picture drawn with a pen (vintyl.core.picture): waves, a spiral,
+hatching and a sketch follow the picture's light and dark and stay inside it.
 
 Copyright (C) 2026 Vintyl contributors
 Licensed under the GNU General Public License v3 or later. See LICENSE.
@@ -71,6 +71,34 @@ def test_hatching_has_more_directions_where_it_is_darker():
     assert directions(0.3) == {45} and directions(0.5) == {45, 135} and directions(0.9) == {45, 135, 0}
     polys = picture.hatching(half_dark(), 100.0, spacing=2.0)
     assert inside(polys, 100.0, 50.0) and all(max(x for x, _y in p) >= 49 for p in polys)
+
+
+def test_a_sketch_outlines_the_dark_areas_and_hatches_them_not_thin_lines():
+    """A black square (20 x 20 mm) and a thin line (0.4 mm) on white, at 0.2 mm a pixel:
+    the square gets a contour round it and hatching inside, the line only contours."""
+    def dark(x, y):
+        return 25 <= x < 125 and 25 <= y < 125 or (150 <= x < 250 and 74 <= y < 76)
+    g = Grey([[1.0 if dark(x, y) else 0.0 for x in range(300)] for y in range(150)])
+    polys = picture.sketch(g, 60.0, spacing=1.0, angle=45.0)
+    assert inside(polys, 60.0, 30.0)
+
+    def straight45(p):
+        a = math.degrees(math.atan2(p[-1][1] - p[0][1], p[-1][0] - p[0][0])) % 180
+        return len(p) == 2 and abs(a - 45) < 1
+    hatch = [p for p in polys if straight45(p)]
+    assert hatch and all(5 <= x <= 25 and 5 <= y <= 25 for p in hatch for x, y in p)     # inside the square only
+    # a contour runs along the square's edge (5 mm and 25 mm), the thin line has some too
+    pts = [pt for p in polys if p not in hatch for pt in p]
+    assert any(abs(x - 5) < 0.5 and 10 < y < 20 for x, y in pts)
+    assert any(30 < x < 50 and abs(y - 15) < 1 for x, y in pts)
+    # no contours asked: only the hatching
+    assert all(straight45(p) or len(p) == 2 for p in picture.sketch(g, 60.0, spacing=1.0, edges=0))
+    # drawing order: the nearest next, so little travel
+    travel, pos = 0.0, (0.0, 0.0)
+    for p in polys:
+        travel += math.dist(pos, p[0])
+        pos = p[-1]
+    assert travel < 200
 
 
 def test_every_style_is_quick_enough_for_a_live_preview():

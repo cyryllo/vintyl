@@ -22,7 +22,9 @@ MAX_SIDE = 1600                 # a bigger picture is made smaller first (the li
 MAX_COLUMNS = 700               # the grey picture's width at most, whatever the spacing
 PICTURE_FILTER = "*.png *.jpg *.jpeg *.bmp *.gif *.webp"
 EXTENSIONS = tuple(ext[1:] for ext in PICTURE_FILTER.split())
-STYLE_NAMES = (("waves", N_("Waves")), ("spiral", N_("Spiral")), ("hatching", N_("Hatching")))
+STYLE_NAMES = (("waves", N_("Waves")), ("spiral", N_("Spiral")), ("hatching", N_("Hatching")),
+               ("sketch", N_("Sketch")))
+SKETCH_COLUMNS = 1200           # the sketch's contours: the picture at most this many pixels across
 
 
 def load_image(path):
@@ -52,9 +54,38 @@ def grey_of(img, width_mm, spacing):
     return picture.Grey([[1.0 - b / 255.0 for b in data[y * line:y * line + cols]] for y in range(rows)])
 
 
+def sketch_grey(img, width_mm):
+    """The picture as vintyl.core.picture.Grey for the sketch's contours:
+    about SKETCH_PIXEL_MM a pixel (no more than SKETCH_COLUMNS across)."""
+    cols = max(8, min(SKETCH_COLUMNS, img.width(), int(width_mm / picture.SKETCH_PIXEL_MM)))
+    rows = max(4, int(round(cols * img.height() / img.width())))
+    small = img.scaled(cols, rows, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    data = bytes(small.constBits())
+    line = small.bytesPerLine()
+    return picture.Grey([[1.0 - b / 255.0 for b in data[y * line:y * line + cols]] for y in range(rows)])
+
+
+def _adjusted(grey, values):
+    return grey.adjusted(values.get("contrast", 100.0) / 100.0, values.get("brightness", 0.0) / 100.0,
+                         values.get("invert", False))
+
+
+def two_colours(values):
+    """True when the window asks for a sketch in two colours."""
+    return values.get("style") == "sketch" and bool(values.get("two_colours"))
+
+
+def parts_of(img, values):
+    """(contours, shading): a sketch's two parts (mm), for two pens."""
+    grey = _adjusted(sketch_grey(img, values["width"]), values)
+    return picture.sketch_parts(grey, values["width"], spacing=values["spacing"], angle=values.get("angle", 45.0),
+                                edges=values.get("edges", 50.0))
+
+
 def lines_of(img, values):
     """The polylines (mm) of the picture with the window's values."""
-    grey = grey_of(img, values["width"], values["spacing"]).adjusted(
+    grey = (sketch_grey(img, values["width"]) if values["style"] == "sketch"
+            else grey_of(img, values["width"], values["spacing"])).adjusted(
         values.get("contrast", 100.0) / 100.0, values.get("brightness", 0.0) / 100.0, values.get("invert", False))
     spacing = values["spacing"]
     kw = {"spacing": spacing}
@@ -66,12 +97,15 @@ def lines_of(img, values):
             kw["joined"] = values.get("joined", False)
     else:
         kw["angle"] = values.get("angle", 45.0)
+        if values["style"] == "sketch":
+            kw["edges"] = values.get("edges", 50.0)
     return picture.draw(values["style"], grey, values["width"], **kw)
 
 
 def picture_dialog(win, img, show=True):
     """The window: style, size, spacing, the waves' strength and density
-    (waves, spiral) or the angle (hatching), contrast, brightness, invert,
+    (waves, spiral) or the angle (hatching, sketch), the contours and two
+    colours with theirs (sketch), contrast, brightness, invert,
     lift the pen on white, one line (waves). Returns its values, or None
     (cancelled). show=False returns the window, not run (tests), with
     .values_now(), .preview, .previewer, .status, .style."""
@@ -107,6 +141,11 @@ def picture_dialog(win, img, show=True):
     waves.setToolTip(_("Waves in one centimetre where the picture is black (fewer where it is lighter)"))
     angle = _spin(180.0, 1, "°", minimum=-180.0)
     angle.setValue(num("angle", 45.0))
+    edges = _spin(100.0, 0, " %", minimum=0.0)
+    edges.setSingleStep(10)
+    edges.setValue(num("edges", 50.0))
+    edges.setToolTip(_("How faint an edge of the picture still gets a contour line: higher draws more of "
+                       "them; 0: no contours, only the hatching"))
     contrast = _spin(300.0, 0, " %", minimum=20.0)
     contrast.setSingleStep(10)
     contrast.setValue(num("contrast", 100.0))
@@ -119,6 +158,27 @@ def picture_dialog(win, img, show=True):
     lift.setChecked(str(st.value("picture/lift", "false")) == "true")
     joined = Switch(_("One line: the rows joined at the edges"))
     joined.setChecked(str(st.value("picture/joined", "false")) == "true")
+    two = Switch(_("Two colours: the contours with one pen, the shading with another"))
+    two.setChecked(str(st.value("picture/two_colours", "false")) == "true")
+    picked = {"contour_color": str(st.value("picture/contour_color", "#000000")),
+              "shade_color": str(st.value("picture/shade_color", "#2563eb"))}
+
+    def colour_button(key):
+        from PySide6.QtWidgets import QColorDialog, QPushButton
+        b = QPushButton(picked[key])
+        b.setIcon(win.color_icon(picked[key]))
+
+        def pick():
+            c = QColorDialog.getColor(QColor(picked[key]), dlg, _("Colour"))
+            if c.isValid():
+                picked[key] = c.name()
+                b.setText(picked[key])
+                b.setIcon(win.color_icon(picked[key]))
+                ask_preview()
+        b.clicked.connect(pick)
+        return b
+    contour_color = colour_button("contour_color")
+    shade_color = colour_button("shade_color")
 
     # the preview, bigger than the fill's: a picture needs it
     column = QWidget()
@@ -135,9 +195,10 @@ def picture_dialog(win, img, show=True):
     lay.addWidget(status)
     rows = [("style", None, style), ("width", _("Width"), width), ("spacing", _("Line spacing"), spacing),
             ("strength", _("Wave height"), strength), ("waves", _("Waves per cm"), waves),
-            ("angle", _("Angle"), angle), ("contrast", _("Contrast"), contrast),
+            ("angle", _("Angle"), angle), ("edges", _("Contours"), edges), ("contrast", _("Contrast"), contrast),
             ("brightness", _("Brightness"), brightness), ("invert", None, invert), ("lift", None, lift),
-            ("joined", None, joined)]
+            ("joined", None, joined), ("two_colours", None, two), ("contour_color", _("Contours' colour"), contour_color),
+            ("shade_color", _("Shading's colour"), shade_color)]
     dlg = widgets.form_dialog(win, _("Picture as a drawing"), rows, action=_("Insert"), left=column,
                               hint=_("For the pen: drawn with the knife, it would cut the material to strips."),
                               show=False)
@@ -148,41 +209,56 @@ def picture_dialog(win, img, show=True):
 
     def show_fields():
         s = style.currentData()
-        for w, wanted in ((strength, s != "hatching"), (waves, s != "hatching"), (lift, s != "hatching"),
-                          (angle, s == "hatching"), (joined, s == "waves")):
+        wavy = s in ("waves", "spiral")
+        pair = s == "sketch" and two.isChecked()
+        for w, wanted in ((strength, wavy), (waves, wavy), (lift, wavy), (angle, not wavy),
+                          (edges, s == "sketch"), (joined, s == "waves"), (two, s == "sketch"),
+                          (contour_color, pair), (shade_color, pair)):
             row_of(w).setVisible(wanted)
         dlg.adjustSize()
 
     def values_now():
         return {"style": style.currentData(), "width": width.value(), "spacing": spacing.value(),
-                "strength": strength.value(), "waves": waves.value(), "angle": angle.value(),
+                "strength": strength.value(), "waves": waves.value(), "angle": angle.value(), "edges": edges.value(),
                 "contrast": contrast.value(), "brightness": brightness.value(), "invert": invert.isChecked(),
-                "lift": lift.isChecked(), "joined": joined.isChecked()}
+                "lift": lift.isChecked(), "joined": joined.isChecked(), "two_colours": two.isChecked(),
+                "contour_color": picked["contour_color"], "shade_color": picked["shade_color"]}
 
     prev = Previewer(dlg)
 
     def ask_preview(*_a):
         values = values_now()
-        prev.request(lambda: lines_of(img, values))
+        if two_colours(values):
+            prev.request(lambda: parts_of(img, values))
+        else:
+            prev.request(lambda: lines_of(img, values))
 
     def show_result(result):
         if isinstance(result, Exception):
             status.setText(_("Cannot work it out: %s") % result)
             return
         values = values_now()
+        parts = result if isinstance(result, tuple) else None
+        if parts is not None:
+            result = parts[0] + parts[1]
         w, h = values["width"], values["width"] * img.height() / img.width()
         length = sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for p in result for a, b in zip(p, p[1:]))
         status.setText(_("%(w).0f × %(h).0f mm") % {"w": w, "h": h} + "  ·  "
                        + ngettext("%d line", "%d lines", len(result)) % len(result) + "  ·  "
                        + decimal(_("%.1f m to draw") % (length / 1000.0)))
-        preview.set_paths(QPainterPath(), polyline_path(result))
+        if parts is not None:
+            preview.set_paths(polyline_path(parts[0]), polyline_path(parts[1]),
+                              (values["contour_color"], values["shade_color"]))
+        else:
+            preview.set_paths(QPainterPath(), polyline_path(result))
     prev.ready.connect(show_result)
     prev.busy.connect(lambda b: b and status.setText(_("Working it out…")))
     style.currentIndexChanged.connect(lambda _i: (show_fields(), ask_preview()))
-    for w in (width, spacing, strength, waves, angle, contrast, brightness):
+    for w in (width, spacing, strength, waves, angle, edges, contrast, brightness):
         w.valueChanged.connect(ask_preview)
     for w in (invert, lift, joined):
         w.toggled.connect(ask_preview)
+    two.toggled.connect(lambda _v: (show_fields(), ask_preview()))
     show_fields()
     ask_preview()
     dlg.values_now, dlg.preview, dlg.previewer, dlg.status, dlg.style = values_now, preview, prev, status, style

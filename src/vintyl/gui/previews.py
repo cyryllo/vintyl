@@ -42,11 +42,15 @@ class ShapePreview(QFrame):
         self.setFixedSize(size, size)
         self._outline = QPainterPath()
         self._pattern = QPainterPath()
+        self._colors = None
 
-    def set_paths(self, outline, pattern=None):
-        """outline, pattern: QPainterPaths in mm (pattern None: just the outline)."""
+    def set_paths(self, outline, pattern=None, colors=None):
+        """outline, pattern: QPainterPaths in mm (pattern None: just the
+        outline); colors: (the outline's, the pattern's) "#rrggbb" instead of
+        the accent colour (two pens)."""
         self._outline = outline
         self._pattern = pattern if pattern is not None else QPainterPath()
+        self._colors = colors
         self.update()
 
     def paintEvent(self, event):
@@ -62,11 +66,12 @@ class ShapePreview(QFrame):
             p.translate(self.width() / 2.0, self.height() / 2.0)
             p.scale(k, k)
             p.translate(-r.center().x(), -r.center().y())
-            color = QColor(theme.token("accent"))
+            outline_color, pattern_color = ((QColor(c) for c in self._colors) if self._colors
+                                            else (QColor(theme.token("accent")),) * 2)
             # widths in pixels whatever the scale (divided by it)
-            p.setPen(QPen(color, 1.0 / k))
+            p.setPen(QPen(pattern_color, 1.0 / k))
             p.drawPath(self._pattern)
-            p.setPen(QPen(color, 2.0 / k))
+            p.setPen(QPen(outline_color, 2.0 / k))
             p.drawPath(self._outline)
         finally:
             p.end()
