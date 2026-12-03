@@ -41,7 +41,7 @@ SKETCH_PIXEL_MM = 0.2          # the sketch's contours are found at about this s
 SKETCH_LEVELS = (0.35, 0.6, 0.85)      # its hatching: from darker than the plain hatching's
 SKETCH_TONE_MM = 1.0           # an area is hatched when about this much around it is dark too
 SKETCH_MIN_MM = 1.0            # shorter contours are left out (grain)
-SKETCH_INSET_MM = 0.3          # the shading stops this far inside the dark area (the contour lies on its edge)
+SKETCH_INSET_MM = 0.1          # the shading stops this far inside the dark area (the contour lies on its edge)
 LINES_PIXEL_MM = 0.25          # sketch lines: the picture at about this size of a pixel
 LINES_DIRECTIONS = 48          # the ways a stroke may go from where the last one ended
 LINES_ERASE = 0.5              # darkness taken away under a drawn stroke
@@ -532,7 +532,9 @@ def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0, pattern="t
     # what is dark here and all around (a thin line is light on average)
     rows = _smaller(grey.rows, max(8, int(2 * w / max(spacing, 0.05))))
     around = _blur(rows, SKETCH_TONE_MM / (w / len(rows[0])))
-    tone = Grey([[min(a, b) for a, b in zip(r1, r2)] for r1, r2 in zip(rows, around)])
+    # where to shade, and how dark: the darkness all round (a thin line is light on average);
+    # where it ends: the sharp picture, cut below (a coarse tone ended it short of the contour)
+    tone = Grey(around) if edges > 0 else Grey([[min(a, b) for a, b in zip(r1, r2)] for r1, r2 in zip(rows, around)])
     if pattern and pattern != "tone":
         shading = _pattern_on_dark(pattern, tone, w, h, spacing, angle)
     else:

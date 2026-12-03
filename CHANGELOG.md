@@ -5,8 +5,9 @@
 **Pictures**
 - A sketch's shading can be a fill pattern (lines, cross-hatch, waves, zigzag, circles, honeycomb, diamonds,
   bricks) over all the dark areas, besides the hatching by darkness.
-- A sketch's shading (any kind) stops 0.3 mm inside the dark areas, cut to the sharp picture: before, the
-  coarse tone let it cross the contour drawn on their edge here and there.
+- A sketch's shading (any kind) reaches the contours and stops there, 0.1 mm inside the sharp picture's dark
+  areas; the coarse tone only decides where to shade and how densely. Before, it ended short of the contours
+  here and crossed them there.
 
 ## 0.9.6
 
