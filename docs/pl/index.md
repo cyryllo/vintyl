@@ -27,6 +27,11 @@ description: Vintyl to darmowy program do cięcia i rysowania ploterem na Linuks
 
 <p class="lead">Vintyl obsługuje popularne, niedrogie <strong>plotery z nożem wleczonym</strong> (VEVOR, Seiki i wiele modeli na tej samej płycie sterującej), do których producent daje program tylko na Windowsa, np. SignMaster. Rysujesz albo otwierasz plik, widzisz go na arkuszu tak, jak materiał leży w ploterze, sprawdzasz nacisk i prędkość i tniesz nożem albo rysujesz pisakiem prosto z okna.</p>
 
+<div class="video">
+  <iframe src="https://www.youtube-nocookie.com/embed/afqJDw4PyBA" title="Vintyl: film o programie" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<p class="video-link"><a href="https://www.youtube.com/watch?v=afqJDw4PyBA">Film o Vintylu na YouTube</a></p>
+
 > **Wersja 0.9.5, do użytku.** Przetestowana i czysto tnie na
 > **VEVOR KI-375A** i **Seiki SK-870T**. W interfejsie mogą się jeszcze
 > trafić drobne błędy: prosimy,

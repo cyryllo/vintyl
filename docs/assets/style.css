@@ -115,3 +115,8 @@ main.wrap.wide { max-width: 1180px; }
   h1 { font-size: 28px; }
   .site-header nav { margin-left: 0; }
 }
+
+/* a video (YouTube) in the page's width, 16:9 */
+.video { position: relative; aspect-ratio: 16 / 9; margin: 1.5rem 0 0.5rem; border-radius: 12px; overflow: hidden; background: #111; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-link { margin: 0 0 1.5rem; font-size: 0.95em; }
