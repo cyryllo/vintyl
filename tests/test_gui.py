@@ -2352,12 +2352,26 @@ def test_the_help_menu_opens_its_windows(win, monkeypatch):
     monkeypatch.setattr(QDialog, "exec", lambda dlg: opened.append(dlg.windowTitle()) or 0)
     help_menu = win.menus["help"]
     for a in help_menu.actions():
-        if a.isSeparator() or not a.isVisible() or a.text().startswith("Check for a new"):
+        if a.isSeparator() or not a.isVisible() or a.text().startswith("Check for a new") or a is win.act_support:
             continue
         before = len(opened)
         a.trigger()
         assert len(opened) == before + 1, a.text()                # a window was opened (run)
     assert {"About Vintyl", "Keyboard shortcuts", "Access to the cutter", "Diagnostic report"} <= set(opened)
+
+
+def test_support_the_project_opens_the_coffee_page(win, monkeypatch):
+    """Help → Support the project, and its button on the ribbon: the author's
+    page on buycoffee.to in the browser, and a thank you."""
+    from PySide6.QtGui import QDesktopServices
+    from vintyl.gui import main_window
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()) or True)
+    assert win.act_support in win.menus["help"].actions()
+    assert "Project" in win.ribbon_groups
+    win.act_support.trigger()
+    assert opened == [main_window.SUPPORT_URL] == ["https://buycoffee.to/cyryllo"]
+    assert "Thank you" in win.statusBar().currentMessage()
 
 
 def test_the_settings_windows_scroll_instead_of_squeezing_their_cards(win):

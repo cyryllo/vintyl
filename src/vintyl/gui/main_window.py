@@ -45,6 +45,7 @@ from vintyl.gui.widgets import COLOR_ROLE, ICON_ROLE, Segmented, Switch, ToolTil
 
 LATER = N_("Comes in a later step of Vintyl")   # translated where it is shown
 PLACE_MARGIN_MM = 10.0        # a new file is placed this far from the origin
+SUPPORT_URL = "https://buycoffee.to/cyryllo"      # supporting the project (README, the website, Help menu)
 
 
 def _spin(maximum=10000.0, decimals=2, suffix=" mm", minimum=-10000.0):
@@ -253,6 +254,11 @@ class MainWindow(QMainWindow):
                                     _("Start an empty design"))
         self.act_open = self._action(_("Open"), lambda: self.open_file(), "folder-open", QKeySequence.Open,
                                      _("Open a Vintyl project, or add the shapes of an SVG file to the design"))
+        # Support the project: Help menu and the ribbon, the coffee cup in buycoffee.to's orange (as Kerfly)
+        self.act_support = self._action(_("&Support the project (buy me a coffee)…"), self.support_project, None,
+                                        tip=_("Vintyl is free and stays free. If it is useful to you, you can buy "
+                                              "its author a coffee (buycoffee.to, opens in the browser)"))
+        self.act_support.setIcon(icons.tabler("coffee", theme.token("support")))
         self.act_open_picture = self._action(_("Open a picture as a drawing…"), lambda: self.import_picture(),
                                              None, None, _("A photo or a picture (PNG, JPG) drawn with the pen: "
                                                            "waves, a spiral, hatching or a sketch"))
@@ -444,6 +450,7 @@ class MainWindow(QMainWindow):
         self.act_menu_entry.setVisible(desktop_entry.applies())
         m.addAction(self.act_menu_entry)
         m.addSeparator()
+        m.addAction(self.act_support)
         m.addAction(self._action(_("About Vintyl"), self.about))
 
     def _make_ribbon(self):
@@ -479,6 +486,7 @@ class MainWindow(QMainWindow):
             (_("View"), big, [(self.act_to_origin, pgettext("ribbon", "To 0,0")), (self.act_fit, pgettext("ribbon", "Fit")),
                               (self.act_knife, pgettext("ribbon", "Knife path")),
                               (self.act_grid, pgettext("ribbon", "Grid"))]),
+            (_("Project"), big, [(self.act_support, pgettext("ribbon", "Support"))]),
         ]
         tb = QToolBar(_("Main"))
         tb.setObjectName("main_toolbar")
@@ -4712,6 +4720,13 @@ class MainWindow(QMainWindow):
         if show:
             dlg.exec()
         return dlg
+
+    def support_project(self):
+        """Help → Support the project: the author's page on buycoffee.to, in the browser."""
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        QDesktopServices.openUrl(QUrl(SUPPORT_URL))
+        self.statusBar().showMessage(_("Thank you! The support page opens in the browser."), 8000)
 
     def about(self, show=True):
         """About Vintyl (UI v2, 5.9). Returns the dialog."""

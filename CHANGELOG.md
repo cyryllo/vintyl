@@ -1,5 +1,11 @@
 # Changes
 
+## Next
+
+**Window**
+- Support the project: a coffee cup on the ribbon (Project) and in the Help menu opens the author's page on
+  buycoffee.to (Vintyl is free and stays free); README and the site say so too.
+
 ## 0.9.5
 
 A sketch from a picture, in one or two colours, and a time estimate that

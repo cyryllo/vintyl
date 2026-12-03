@@ -34,6 +34,7 @@ TOKENS = {
         "disabled_icon": "#a3aab5",
         "disabled_text": "#6b7480",
         "accent": "#be185d",          # Start, the main button, a switch that is on, cut lines
+        "support": "#c97a12",         # the coffee cup of "Support the project" (buycoffee.to's orange, darker on white)
         "accent_soft": "#fce7f1",     # the chosen tool, the selected row, a button that is on
         "accent_ink": "#9d174d",
         "on_accent": "#ffffff",       # text on the accent (and on stop, danger)
@@ -64,6 +65,7 @@ TOKENS = {
         "disabled_icon": "#636a75",
         "disabled_text": "#99a1ad",
         "accent": "#be185d",
+        "support": "#f2a33a",         # the coffee cup (buycoffee.to's orange)
         "accent_soft": "#4a1d33",
         "accent_ink": "#f9a8d4",
         "on_accent": "#ffffff",

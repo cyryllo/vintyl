@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 20:49+0100\n"
+"POT-Creation-Date: 2026-12-03 23:09+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -185,6 +185,9 @@ msgstr "&Objeto"
 
 msgid "&Settings"
 msgstr "Con&figuración"
+
+msgid "&Support the project (buy me a coffee)…"
+msgstr "&Apoyar el proyecto (invítame a un café)…"
 
 msgid "&View"
 msgstr "&Ver"
@@ -1758,6 +1761,9 @@ msgstr "Velocidad del puerto (baudios)"
 msgid "Preview of your shape"
 msgstr "Vista previa de tu forma"
 
+msgid "Project"
+msgstr "Proyecto"
+
 msgid "Purple"
 msgstr "Morado"
 
@@ -2256,6 +2262,10 @@ msgstr "Deteniendo: subiendo la cuchilla…"
 msgid "Strip"
 msgstr "Tira"
 
+msgctxt "ribbon"
+msgid "Support"
+msgstr "Apoyar"
+
 msgid "Swap X and Y"
 msgstr "Intercambiar X e Y"
 
@@ -2290,6 +2300,9 @@ msgstr "Texto o dirección"
 
 msgid "Text: click where it should start"
 msgstr "Texto: haz clic donde debe empezar"
+
+msgid "Thank you! The support page opens in the browser."
+msgstr "¡Gracias! La página de apoyo se abre en el navegador."
 
 msgid "The applications menu now starts this version of Vintyl."
 msgstr "El menú de aplicaciones ahora abre esta versión de Vintyl."
@@ -2641,6 +2654,13 @@ msgid ""
 msgstr ""
 "Vintyl comprueba el puerto que elijas y dice debajo qué grupo necesita "
 "ese dispositivo."
+
+msgid ""
+"Vintyl is free and stays free. If it is useful to you, you can buy its "
+"author a coffee (buycoffee.to, opens in the browser)"
+msgstr ""
+"Vintyl es gratuito y lo seguirá siendo. Si te resulta útil, puedes "
+"invitar a su autor a un café (buycoffee.to, se abre en el navegador)"
 
 msgid "Vintyl is in the applications menu (it may need a new login to show)."
 msgstr ""
