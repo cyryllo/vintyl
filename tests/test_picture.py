@@ -101,6 +101,22 @@ def test_a_sketch_outlines_the_dark_areas_and_hatches_them_not_thin_lines():
     assert travel < 200
 
 
+def test_hatching_is_drawn_nearest_next():
+    """Two dark blocks far apart: line by line the pen would travel between
+    them on every line; nearest next it finishes one block, then the other."""
+    g = Grey([[1.0 if (x < 20 or x >= 80) and y < 40 else 0.0 for x in range(100)] for y in range(40)])
+    def travel(polys):
+        t, pos = 0.0, (0.0, 0.0)
+        for p in polys:
+            t += math.dist(pos, p[0])
+            pos = p[-1]
+        return t
+    raw = picture.hatching(g, 100.0, spacing=1.0, angle=0.0)
+    drawn = picture.draw("hatching", g, 100.0, spacing=1.0, angle=0.0)
+    assert raw and len(drawn) == len(raw)
+    assert travel(drawn) < travel(raw) / 5
+
+
 def test_every_style_is_quick_enough_for_a_live_preview():
     g = Grey([[(x + y) % 7 / 7.0 for x in range(150)] for y in range(100)])
     for style in picture.STYLES:

@@ -6,6 +6,10 @@
 - Support the project: a coffee cup on the ribbon (Project) and in the Help menu opens the author's page on
   buycoffee.to (Vintyl is free and stays free); README and the site say so too.
 
+**Pictures**
+- Hatching is drawn nearest next, as the sketch: line by line the pen travelled over every white gap of
+  the picture (a comic of 150 mm: 37 m of travel, now under 5 m).
+
 ## 0.9.5
 
 A sketch from a picture, in one or two colours, and a time estimate that

@@ -465,7 +465,9 @@ def draw(style, grey, width_mm, **values):
         return spiral(grey, width_mm, **{k: values[k] for k in keys if k in values})
     if style == "hatching":
         keys = ("spacing", "angle")
-        return hatching(grey, width_mm, **{k: values[k] for k in keys if k in values})
+        # the nearest next: a hatching line crosses the whole picture, and drawn line by
+        # line the pen travelled over every white gap between its pieces
+        return _nearest_order(hatching(grey, width_mm, **{k: values[k] for k in keys if k in values}))
     if style == "sketch":
         keys = ("spacing", "angle", "edges")
         return sketch(grey, width_mm, **{k: values[k] for k in keys if k in values})

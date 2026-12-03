@@ -33,9 +33,6 @@ okna Obraz.
 - [ ] Do rozważenia później: Voronoi (kropkowanie, siatki: wolne w
   czystym Pythonie, kropki pisakiem = tysiące podniesień), Mozaika (każdy
   kawałek obrazu innym stylem).
-- [ ] Przy okazji: zwykłe **Kreskowanie** jeździ dużo w górze (kreski idą
-  przez cały obraz, nad białym); dać mu kolejność „najbliższa następna”
-  jak w Szkicu.
 
 ## Później
 
