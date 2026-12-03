@@ -155,6 +155,28 @@ Start.
   </div>
 </div>
 
+## Supporting the project
+
+<div class="kawa-box">
+  <svg class="kawa-ikona" aria-hidden="true" width="56" height="52" viewBox="0 0 24 22" fill="none" stroke="#F2A33A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"></path>
+    <path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"></path>
+    <path d="M7 2v3M10 2v3M13 2v3"></path>
+  </svg>
+  <div class="kawa-tekst">
+    <p class="kawa-tytul">Is Vintyl useful to you?</p>
+    <p class="kawa-opis">Everything here is free and open source. A coffee helps cover servers and domains, and gives me time to build more.</p>
+  </div>
+  <a class="kawa-przycisk" href="https://buycoffee.to/cyryllo" target="_blank" rel="noopener">Buy me a coffee</a>
+</div>
+
+You can also help it grow: report what does not work, tell others about it,
+test it with your cutter (especially models not on the list yet), or improve
+a translation. **Cutter makers, sellers and shops: I am open to cooperation**
+(testing with your cutters, material settings, mentioning Vintyl to your
+customers). Contact me through my GitHub profile,
+[@cyryllo](https://github.com/cyryllo).
+
 ## Questions
 
 <div class="faq">

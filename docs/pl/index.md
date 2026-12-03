@@ -161,6 +161,28 @@ materiału przed Startem.
   </div>
 </div>
 
+## Wsparcie projektu
+
+<div class="kawa-box">
+  <svg class="kawa-ikona" aria-hidden="true" width="56" height="52" viewBox="0 0 24 22" fill="none" stroke="#F2A33A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"></path>
+    <path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"></path>
+    <path d="M7 2v3M10 2v3M13 2v3"></path>
+  </svg>
+  <div class="kawa-tekst">
+    <p class="kawa-tytul">Przydał Ci się Vintyl?</p>
+    <p class="kawa-opis">Wszystko, co tu znajdziesz, jest darmowe. Kawa pomaga opłacić serwery i domeny oraz daje czas na nowe funkcje.</p>
+  </div>
+  <a class="kawa-przycisk" href="https://buycoffee.to/cyryllo" target="_blank" rel="noopener">Postaw mi kawę</a>
+</div>
+
+Możesz też pomóc mu się rozwijać: zgłaszaj, co nie działa, mów o nim innym,
+przetestuj go ze swoim ploterem (zwłaszcza z modelami, których jeszcze nie ma
+na liście) albo popraw tłumaczenie. **Producenci, sprzedawcy i sklepy z
+ploterami: jestem otwarty na współpracę** (testy z Waszymi ploterami,
+ustawienia materiałów, polecanie Vintyla klientom). Kontakt przez mój profil
+na GitHubie, [@cyryllo](https://github.com/cyryllo).
+
 ## Pytania
 
 <div class="faq">

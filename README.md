@@ -178,6 +178,29 @@ Docker; builds in Ubuntu 22.04 and runs the self-test). A version tag
 screenshots are made by `tools/screenshots.py` from the program itself; the
 website is built from [docs/](docs/) on GitHub Pages.
 
+## Supporting the project
+
+This software is free and open source, and it will stay that way. If you find it useful, you can buy me a coffee.
+Donations help cover servers, domains and test hardware.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-buycoffee.to-F2A33A?style=for-the-badge)](https://buycoffee.to/cyryllo)
+
+Link: https://buycoffee.to/cyryllo
+
+Note: buycoffee.to is a Polish service. Payments by card, Google Pay and Apple Pay are available.
+
+You can also help Vintyl grow:
+
+- **Use it and report what does not work**, or what you miss
+  ([report form](https://github.com/cyryllo/vintyl/issues/new/choose); Help → Diagnostic report puts together
+  what is needed). Every report becomes a test, so the same problem does not come back.
+- **Tell others about it**: on groups and forums, and to whoever sold you your cutter.
+- **Test it with your cutter**, especially models not on the list yet, and tell us how it went.
+- **Improve a translation**, or add a new language.
+- **Cutter makers, sellers and shops: I am open to cooperation**: testing Vintyl with your cutters, ready
+  material settings for them, mentioning Vintyl to your customers, or your own idea. Contact me through my
+  GitHub profile, [@cyryllo](https://github.com/cyryllo).
+
 ## License and credits
 
 Vintyl is free software under the **GPL-3.0-or-later**, see
