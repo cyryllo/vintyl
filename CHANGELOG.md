@@ -1,5 +1,11 @@
 # Changes
 
+## Next
+
+**Pictures**
+- A sketch's shading can be a fill pattern (lines, cross-hatch, waves, zigzag, circles, honeycomb, diamonds,
+  bricks) over all the dark areas, besides the hatching by darkness; it stays inside the contours.
+
 ## 0.9.6
 
 Sketch lines and halftone for pictures, hatching that travels less, and a way to support the project.

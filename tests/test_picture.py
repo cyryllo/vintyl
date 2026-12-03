@@ -120,6 +120,16 @@ def test_sketch_lines_draw_the_dark_parts_and_stay_off_the_paper():
     assert min(xs) < 6.5 and max(xs) > 13.5 and min(ys) < 6.5 and max(ys) > 13.5
 
 
+def test_a_sketch_can_shade_with_a_fill_pattern_inside_the_dark():
+    """The sketch's shading as a fill pattern (waves, honeycomb...): laid
+    over the picture and kept on the dark square only."""
+    g = Grey([[1.0 if 25 <= x < 125 and 25 <= y < 125 else 0.0 for x in range(300)] for y in range(150)])
+    for pattern in ("waves", "honeycomb", "cross"):
+        contours, shading = picture.sketch_parts(g, 60.0, spacing=1.0, angle=45.0, pattern=pattern)
+        assert contours and shading, pattern
+        assert all(4.5 <= x <= 25.5 and 4.5 <= y <= 25.5 for p in shading for x, y in p), pattern
+
+
 def test_halftone_dots_grow_with_the_dark():
     """Halftone: dots in a square grid, none on white, bigger where darker;
     each dot one spiral (one pen-down), inside its own cell's reach."""

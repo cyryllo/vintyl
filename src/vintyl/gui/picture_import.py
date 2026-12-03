@@ -81,7 +81,7 @@ def parts_of(img, values):
     """(contours, shading): a sketch's two parts (mm), for two pens."""
     grey = _adjusted(sketch_grey(img, values["width"]), values)
     return picture.sketch_parts(grey, values["width"], spacing=values["spacing"], angle=values.get("angle", 45.0),
-                                edges=values.get("edges", 50.0))
+                                edges=values.get("edges", 50.0), pattern=values.get("shade", "tone"))
 
 
 def lines_of(img, values):
@@ -111,6 +111,7 @@ def lines_of(img, values):
         kw["angle"] = values.get("angle", 45.0)
         if values["style"] == "sketch":
             kw["edges"] = values.get("edges", 50.0)
+            kw["pattern"] = values.get("shade", "tone")
     return picture.draw(values["style"], grey, values["width"], **kw)
 
 
@@ -162,6 +163,16 @@ def picture_dialog(win, img, show=True):
     length.setValue(num("length", 3.5))
     length.setToolTip(_("How long the pencil strokes are at most. Shorter: finer and closer to the picture, "
                         "longer to draw"))
+    from PySide6.QtWidgets import QComboBox
+    from vintyl.gui.main_window import MainWindow
+    shade = QComboBox()
+    shade.addItem(_("By darkness (1 to 3 directions)"), "tone")
+    for code, name in MainWindow.FILL_PATTERNS:
+        if code != "concentric":                 # rings of the picture's rectangle: no use here
+            shade.addItem(_(name), code)
+    shade.setCurrentIndex(max(0, shade.findData(str(st.value("picture/shade", "tone")))))
+    shade.setToolTip(_("How the dark areas are shaded: hatching that gets denser where darker, or a fill "
+                       "pattern over all the dark areas"))
     edges = _spin(100.0, 0, " %", minimum=0.0)
     edges.setSingleStep(10)
     edges.setValue(num("edges", 50.0))
@@ -217,6 +228,7 @@ def picture_dialog(win, img, show=True):
     rows = [("style", None, style), ("width", _("Width"), width), ("spacing", _("Line spacing"), spacing),
             ("strength", _("Wave height"), strength), ("waves", _("Waves per cm"), waves),
             ("angle", _("Angle"), angle), ("length", _("Stroke length"), length), ("dots", _("Dot spacing"), dots), ("edges", _("Contours"), edges),
+            ("shade", _("Shading"), shade),
             ("contrast", _("Contrast"), contrast),
             ("brightness", _("Brightness"), brightness), ("invert", None, invert), ("lift", None, lift),
             ("joined", None, joined), ("two_colours", None, two), ("contour_color", _("Contours' colour"), contour_color),
@@ -238,7 +250,7 @@ def picture_dialog(win, img, show=True):
         for w, wanted in ((spacing, not strokes and not halftone), (length, strokes), (dots, halftone),
                           (strength, wavy), (waves, wavy), (lift, wavy),
                           (angle, not wavy and not strokes and not halftone),
-                          (edges, s == "sketch"), (joined, s == "waves"), (two, s == "sketch"),
+                          (edges, s == "sketch"), (shade, s == "sketch"), (joined, s == "waves"), (two, s == "sketch"),
                           (contour_color, pair), (shade_color, pair)):
             row_of(w).setVisible(wanted)
         dlg.adjustSize()
@@ -246,7 +258,7 @@ def picture_dialog(win, img, show=True):
     def values_now():
         return {"style": style.currentData(), "width": width.value(), "spacing": spacing.value(),
                 "strength": strength.value(), "waves": waves.value(), "angle": angle.value(), "edges": edges.value(),
-                "length": length.value(), "dots": dots.value(),
+                "length": length.value(), "dots": dots.value(), "shade": shade.currentData(),
                 "pen": win.pen_width.value() if hasattr(win, "pen_width") else 0.4,
                 "contrast": contrast.value(), "brightness": brightness.value(), "invert": invert.isChecked(),
                 "lift": lift.isChecked(), "joined": joined.isChecked(), "two_colours": two.isChecked(),
@@ -287,6 +299,7 @@ def picture_dialog(win, img, show=True):
     for w in (invert, lift, joined):
         w.toggled.connect(ask_preview)
     two.toggled.connect(lambda _v: (show_fields(), ask_preview()))
+    shade.currentIndexChanged.connect(ask_preview)
     show_fields()
     ask_preview()
     dlg.values_now, dlg.preview, dlg.previewer, dlg.status, dlg.style = values_now, preview, prev, status, style

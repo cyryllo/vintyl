@@ -400,7 +400,10 @@ stylów:
   pokreskowane (tylko obszary: cienka kreska obrazu zostaje konturem).
   Najlepszy do obrazu z czarnymi i szarymi plamami: komiksu, plakatu,
   zdjęcia. Rysunek z samych cienkich kresek dostaje każdą kreskę podwójnie,
-  po konturze z każdej strony;
+  po konturze z każdej strony. **Cieniowanie**: wg ciemności (jeden kierunek,
+  dwa na krzyż, trzy w najciemniejszych) albo wzór wypełnienia (linie,
+  kratka, fale, zygzak, okręgi, plaster miodu, romby, cegiełki) na
+  wszystkich ciemnych miejscach;
 - **Szkic liniami**: krótkie kreski, jak rysowane ołówkiem: od najciemniejszego
   miejsca kreska idzie tam, gdzie ciemniej, następna od jej końca, aż ciemne
   się wyczerpie; kreski zostają na obrazie, żadna nie wychodzi na papier.

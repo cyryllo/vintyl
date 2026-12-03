@@ -393,7 +393,9 @@ the pen, its light and dark made of lines, in one of six styles:
   areas hatched (areas only: a thin line of the picture stays a contour).
   Best for a picture with black and grey areas: a comic, a poster, a
   photo. A drawing made only of thin lines gets each line twice, one
-  contour on each side;
+  contour on each side. **Shading**: by darkness (one direction, two across,
+  three where darkest) or a fill pattern (lines, cross-hatch, waves, zigzag,
+  circles, honeycomb, diamonds, bricks) over all the dark areas;
 - **Sketch lines**: short strokes, as drawn by hand with a pencil: from the
   darkest part a stroke goes the darkest way, then the next from its end,
   until the dark is used up; strokes stay on the picture, none out over the

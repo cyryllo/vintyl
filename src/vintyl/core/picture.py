@@ -437,20 +437,47 @@ def _smaller(rows, cols):
     return out
 
 
-def sketch(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0):
+def _pattern_on_dark(pattern, tone, w, h, spacing, angle):
+    """A fill pattern (vintyl.core.patterns: lines, waves, honeycomb...) laid
+    over the whole picture, w x h mm, and kept only where the tone is dark
+    (from SKETCH_LEVELS[0]): the sketch's shading in that pattern."""
+    from .patterns import pattern_lines
+    lines = pattern_lines(pattern, [[(0.0, 0.0), (w, 0.0), (w, h), (0.0, h), (0.0, 0.0)]], spacing, angle)
+    out = []
+    for line in lines:
+        run = []
+        for a, b in zip(line, line[1:]):
+            n = max(1, int(math.ceil(math.dist(a, b) / STEP_MM)))
+            for i in range(n + (1 if b is line[-1] else 0)):
+                x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                if tone.at(x / w, y / h) >= SKETCH_LEVELS[0]:
+                    run.append((x, y))
+                    continue
+                if len(run) > 1:
+                    out.append(run)
+                run = []
+        if len(run) > 1:
+            out.append(run)
+    return _finish(out)
+
+
+def sketch(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0, pattern="tone"):
     """A sketch: contour lines along the picture's edges and its dark areas
     hatched as an engraving (sketch_parts), as one drawing: polylines in mm,
     always the nearest next (a pen draws them in this order)."""
-    contours, shading = sketch_parts(grey, width_mm, spacing, angle, edges)
+    contours, shading = sketch_parts(grey, width_mm, spacing, angle, edges, pattern)
     return _nearest_order(contours + shading)
 
 
-def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0):
+def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0, pattern="tone"):
     """(contours, shading): a sketch's contour lines along the picture's
     edges and its dark areas hatched (hatching, from SKETCH_LEVELS), each
     in drawing order (the nearest next), for two pens. grey: the picture at
     about SKETCH_PIXEL_MM a pixel; edges: 0..100, how faint an edge still
-    becomes a contour (0: no contours). Polylines in mm."""
+    becomes a contour (0: no contours); pattern: "tone" hatches by the
+    darkness (one direction, two across, three), or a fill pattern's code
+    (lines, cross, waves, zigzag, circles, honeycomb, diamonds, bricks)
+    over the dark areas. Polylines in mm."""
     w, h = size_of(grey, width_mm)
     k = w / grey.width
     contours = []
@@ -466,7 +493,10 @@ def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0):
     rows = _smaller(grey.rows, max(8, int(2 * w / max(spacing, 0.05))))
     around = _blur(rows, SKETCH_TONE_MM / (w / len(rows[0])))
     tone = Grey([[min(a, b) for a, b in zip(r1, r2)] for r1, r2 in zip(rows, around)])
-    shading = hatching(tone, width_mm, spacing=spacing, angle=angle, levels=SKETCH_LEVELS)
+    if pattern and pattern != "tone":
+        shading = _pattern_on_dark(pattern, tone, w, h, spacing, angle)
+    else:
+        shading = hatching(tone, width_mm, spacing=spacing, angle=angle, levels=SKETCH_LEVELS)
     return _nearest_order(contours), _nearest_order(shading)
 
 
@@ -614,7 +644,7 @@ def draw(style, grey, width_mm, **values):
         # line the pen travelled over every white gap between its pieces
         return _nearest_order(hatching(grey, width_mm, **{k: values[k] for k in keys if k in values}))
     if style == "sketch":
-        keys = ("spacing", "angle", "edges")
+        keys = ("spacing", "angle", "edges", "pattern")
         return sketch(grey, width_mm, **{k: values[k] for k in keys if k in values})
     if style == "sketch_lines":
         return sketch_lines(grey, width_mm, **{k: values[k] for k in ("length",) if k in values})

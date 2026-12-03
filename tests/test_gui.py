@@ -1996,6 +1996,7 @@ def test_the_picture_window_shows_the_fields_of_its_style_and_a_preview(win, tmp
     assert not shown("shade_color")
     assert _wait_for(lambda: not dlg.preview._pattern.isEmpty() and "mm" in dlg.status.text())
     assert dlg.values_now()["style"] == "sketch" and dlg.values_now()["edges"] == 50.0
+    assert shown("shade") and dlg.values_now()["shade"] == "tone"
     dlg.previewer.wait()
     dlg.style.setCurrentIndex(dlg.style.findData("sketch_lines"))
     assert shown("length") and not shown("spacing") and not shown("angle") and not shown("edges")

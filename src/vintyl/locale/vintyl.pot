@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:59+0100\n"
+"POT-Creation-Date: 2026-12-04 00:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -386,6 +386,9 @@ msgstr ""
 msgid ""
 "Built-in profile: your changes are kept as your own copy; \"Restore "
 "factory settings\" brings back the original."
+msgstr ""
+
+msgid "By darkness (1 to 3 directions)"
 msgstr ""
 
 msgid "Cancel"
@@ -1094,6 +1097,11 @@ msgid ""
 msgstr ""
 
 msgid "How much is left uncut between two cuts"
+msgstr ""
+
+msgid ""
+"How the dark areas are shaded: hatching that gets denser where darker, or"
+" a fill pattern over all the dark areas"
 msgstr ""
 
 msgid "How to do it"
@@ -1940,6 +1948,9 @@ msgid "Settings"
 msgstr ""
 
 msgid "Settings…"
+msgstr ""
+
+msgid "Shading"
 msgstr ""
 
 msgid "Shading's colour"

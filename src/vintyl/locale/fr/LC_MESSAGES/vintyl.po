@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:59+0100\n"
+"POT-Creation-Date: 2026-12-04 00:20+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -422,6 +422,9 @@ msgid ""
 msgstr ""
 "Profil intégré : vos modifications sont gardées comme copie personnelle ;"
 " « Rétablir les réglages d'usine » remet l'original."
+
+msgid "By darkness (1 to 3 directions)"
+msgstr "Selon le sombre (1 à 3 directions)"
 
 msgid "Cancel"
 msgstr "Annuler"
@@ -1189,6 +1192,14 @@ msgstr ""
 
 msgid "How much is left uncut between two cuts"
 msgstr "Ce qui reste non coupé entre deux coupes"
+
+msgid ""
+"How the dark areas are shaded: hatching that gets denser where darker, or"
+" a fill pattern over all the dark areas"
+msgstr ""
+"Comment les zones sombres sont ombrées : hachures plus serrées là où "
+"c'est plus sombre, ou un motif de remplissage sur toutes les zones "
+"sombres"
 
 msgid "How to do it"
 msgstr "Comment faire"
@@ -2101,6 +2112,9 @@ msgstr "Paramètres"
 
 msgid "Settings…"
 msgstr "Paramètres…"
+
+msgid "Shading"
+msgstr "Ombrage"
 
 msgid "Shading's colour"
 msgstr "Couleur des ombres"
