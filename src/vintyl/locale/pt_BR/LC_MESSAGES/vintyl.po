@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:09+0100\n"
+"POT-Creation-Date: 2026-12-03 23:29+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -1151,6 +1151,13 @@ msgstr ""
 msgid "How long each cut is"
 msgstr "Comprimento de cada corte"
 
+msgid ""
+"How long the pencil strokes are at most. Shorter: finer and closer to the"
+" picture, longer to draw"
+msgstr ""
+"Comprimento máximo dos traços de lápis. Mais curtos: mais finos e fiéis à"
+" imagem, desenho mais demorado"
+
 msgid "How much is left uncut between two cuts"
 msgstr "Quanto fica sem cortar entre dois cortes"
 
@@ -2122,6 +2129,9 @@ msgstr "Tamanho (mm)"
 msgid "Sketch"
 msgstr "Esboço"
 
+msgid "Sketch lines"
+msgstr "Esboço em traços"
+
 msgid "Skip this colour"
 msgstr "Pular esta cor"
 
@@ -2251,6 +2261,9 @@ msgstr "Parando: levantando a lâmina…"
 
 msgid "Strip"
 msgstr "Faixa"
+
+msgid "Stroke length"
+msgstr "Comprimento do traço"
 
 msgctxt "ribbon"
 msgid "Support"

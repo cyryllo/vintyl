@@ -1814,7 +1814,7 @@ def test_a_picture_opens_as_a_pen_drawing(win, tmp_path, monkeypatch):
     win.undo()
     assert e not in win.design.elements
     # each style; transparent is paper
-    for style in ("spiral", "hatching", "sketch"):
+    for style in ("spiral", "hatching", "sketch", "sketch_lines"):
         assert win.import_picture(_gradient_png(tmp_path / "a.png", alpha=True), dict(values, style=style))
     # a file that is no picture
     bad = tmp_path / "bad.png"
@@ -1996,6 +1996,11 @@ def test_the_picture_window_shows_the_fields_of_its_style_and_a_preview(win, tmp
     assert not shown("shade_color")
     assert _wait_for(lambda: not dlg.preview._pattern.isEmpty() and "mm" in dlg.status.text())
     assert dlg.values_now()["style"] == "sketch" and dlg.values_now()["edges"] == 50.0
+    dlg.previewer.wait()
+    dlg.style.setCurrentIndex(dlg.style.findData("sketch_lines"))
+    assert shown("length") and not shown("spacing") and not shown("angle") and not shown("edges")
+    assert _wait_for(lambda: not dlg.preview._pattern.isEmpty() and "mm" in dlg.status.text())
+    assert dlg.values_now()["length"] == 3.5
     dlg.previewer.wait()
     dlg.style.setCurrentIndex(dlg.style.findData("spiral"))
     assert shown("lift") and not shown("joined")

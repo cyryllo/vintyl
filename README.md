@@ -64,8 +64,8 @@ Windows-only software such as SignMaster, so they can be used on Linux.
 **Pens**: switch the tool to the marker pen to draw on paper or card, with
 the stroke on, outside or inside the line and nine fill patterns. **A
 picture as a drawing**: a photo (PNG, JPG) drawn with lines, as seismograph
-waves, a spiral, hatching or a sketch (contours and hatched shading, in one
-or two colours), with a live preview.
+waves, a spiral, hatching, a sketch (contours and hatched shading, in one
+or two colours) or sketch lines (short pencil strokes), with a live preview.
 
 **Colours**: an SVG of several colours opens in its colours (similar ones
 merged, so one pen draws them; you see and change what goes where). The

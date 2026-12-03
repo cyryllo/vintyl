@@ -89,7 +89,7 @@ description: Vintyl is free software to cut and draw with vinyl cutters on Linux
       <li>Put a pen in the holder and switch the tool to the marker pen: no knife offset, no overcut.</li>
       <li>The stroke on, outside or inside the line, for the pen's width.</li>
       <li>Nine fill patterns: lines, cross-hatch, waves, zigzag, circles, honeycomb, diamonds, bricks, concentric.</li>
-      <li>A photo as a drawing: its light and dark made of seismograph waves, a spiral, hatching or a sketch (contours and hatched shading, in one or two colours).</li>
+      <li>A photo as a drawing: its light and dark made of seismograph waves, a spiral, hatching, a sketch (contours and hatched shading, in one or two colours) or sketch lines (short pencil strokes).</li>
     </ul>
   </div>
 </div>

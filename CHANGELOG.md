@@ -7,6 +7,11 @@
   buycoffee.to (Vintyl is free and stays free); README and the site say so too.
 
 **Pictures**
+- Sketch lines, a fifth style for a picture as a drawing (after DrawingBotV3's Sketch Lines): short pencil
+  strokes, each from where the last ended, the darkest way; the picture is made lighter under each, so the
+  strokes follow its dark and stop when it is used up. They stay on the picture: a stroke that would run out
+  over the paper is not drawn (no noise round the drawing), and a thin line or a dot gets a shorter stroke.
+  Stroke length: shorter is finer. Good for comics and line drawings alike (each line drawn once).
 - Hatching is drawn nearest next, as the sketch: line by line the pen travelled over every white gap of
   the picture (a comic of 150 mm: 37 m of travel, now under 5 m).
 

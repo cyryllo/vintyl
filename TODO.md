@@ -20,14 +20,6 @@ Modules”) programu DrawingBotV3, docs.drawingbotv3.com/en/latest/pfms.html
 Każdy styl najpierw jako próbka na obrazkach do oceny, dopiero potem do
 okna Obraz.
 
-- [ ] **Szkic liniami** (ich „Sketch Lines” / „Sketch Curves”): znaleźć
-  najciemniejsze miejsce, poprowadzić z niego linię (albo krzywą) w
-  najciemniejszym kierunku, rozjaśnić obraz pod narysowaną linią,
-  powtarzać aż do zadanej gęstości. Wygląda jak szkic odręczny; kilka
-  pisaków = kilka odcieni. Liczenie może trwać 10–30 s.
-- [ ] **Jedna ciągła linia** (ich „TSP” / „Circular Scribbles”): punkty
-  gęściej tam, gdzie ciemniej, połączone jedną linią (łamana albo
-  pętelki). Bez podnoszenia pisaka, więc krótko się rysuje.
 - [ ] **Linie płynące** (ich „Streamlines” / „Flow Field”): linie wzdłuż
   kształtów obrazu, gęstsze w ciemnych miejscach, jak grawiura.
 - [ ] Do rozważenia później: Voronoi (kropkowanie, siatki: wolne w

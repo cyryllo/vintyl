@@ -23,8 +23,10 @@ MAX_COLUMNS = 700               # the grey picture's width at most, whatever the
 PICTURE_FILTER = "*.png *.jpg *.jpeg *.bmp *.gif *.webp"
 EXTENSIONS = tuple(ext[1:] for ext in PICTURE_FILTER.split())
 STYLE_NAMES = (("waves", N_("Waves")), ("spiral", N_("Spiral")), ("hatching", N_("Hatching")),
-               ("sketch", N_("Sketch")))
+               ("sketch", N_("Sketch")), ("sketch_lines", N_("Sketch lines")))
 SKETCH_COLUMNS = 1200           # the sketch's contours: the picture at most this many pixels across
+LINES_COLUMNS = 700             # sketch lines: at most this many pixels across (plain Python: a big
+                                # picture gets bigger pixels, still worked out in a few seconds)
 
 
 def load_image(path):
@@ -54,10 +56,10 @@ def grey_of(img, width_mm, spacing):
     return picture.Grey([[1.0 - b / 255.0 for b in data[y * line:y * line + cols]] for y in range(rows)])
 
 
-def sketch_grey(img, width_mm):
-    """The picture as vintyl.core.picture.Grey for the sketch's contours:
-    about SKETCH_PIXEL_MM a pixel (no more than SKETCH_COLUMNS across)."""
-    cols = max(8, min(SKETCH_COLUMNS, img.width(), int(width_mm / picture.SKETCH_PIXEL_MM)))
+def sketch_grey(img, width_mm, pixel_mm=picture.SKETCH_PIXEL_MM, most=SKETCH_COLUMNS):
+    """The picture as vintyl.core.picture.Grey for the sketch's contours
+    (or the sketch lines): about pixel_mm a pixel, no more than most across."""
+    cols = max(8, min(most, img.width(), int(width_mm / pixel_mm)))
     rows = max(4, int(round(cols * img.height() / img.width())))
     small = img.scaled(cols, rows, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
     data = bytes(small.constBits())
@@ -84,9 +86,16 @@ def parts_of(img, values):
 
 def lines_of(img, values):
     """The polylines (mm) of the picture with the window's values."""
-    grey = (sketch_grey(img, values["width"]) if values["style"] == "sketch"
-            else grey_of(img, values["width"], values["spacing"])).adjusted(
+    if values["style"] == "sketch":
+        grey = sketch_grey(img, values["width"])
+    elif values["style"] == "sketch_lines":
+        grey = sketch_grey(img, values["width"], picture.LINES_PIXEL_MM, LINES_COLUMNS)
+    else:
+        grey = grey_of(img, values["width"], values["spacing"])
+    grey = grey.adjusted(
         values.get("contrast", 100.0) / 100.0, values.get("brightness", 0.0) / 100.0, values.get("invert", False))
+    if values["style"] == "sketch_lines":
+        return picture.draw("sketch_lines", grey, values["width"], length=values.get("length", 3.5))
     spacing = values["spacing"]
     kw = {"spacing": spacing}
     if values["style"] in ("waves", "spiral"):
@@ -141,6 +150,11 @@ def picture_dialog(win, img, show=True):
     waves.setToolTip(_("Waves in one centimetre where the picture is black (fewer where it is lighter)"))
     angle = _spin(180.0, 1, "°", minimum=-180.0)
     angle.setValue(num("angle", 45.0))
+    length = _spin(20.0, 1, " mm", minimum=1.0)
+    length.setSingleStep(0.5)
+    length.setValue(num("length", 3.5))
+    length.setToolTip(_("How long the pencil strokes are at most. Shorter: finer and closer to the picture, "
+                        "longer to draw"))
     edges = _spin(100.0, 0, " %", minimum=0.0)
     edges.setSingleStep(10)
     edges.setValue(num("edges", 50.0))
@@ -195,7 +209,8 @@ def picture_dialog(win, img, show=True):
     lay.addWidget(status)
     rows = [("style", None, style), ("width", _("Width"), width), ("spacing", _("Line spacing"), spacing),
             ("strength", _("Wave height"), strength), ("waves", _("Waves per cm"), waves),
-            ("angle", _("Angle"), angle), ("edges", _("Contours"), edges), ("contrast", _("Contrast"), contrast),
+            ("angle", _("Angle"), angle), ("length", _("Stroke length"), length), ("edges", _("Contours"), edges),
+            ("contrast", _("Contrast"), contrast),
             ("brightness", _("Brightness"), brightness), ("invert", None, invert), ("lift", None, lift),
             ("joined", None, joined), ("two_colours", None, two), ("contour_color", _("Contours' colour"), contour_color),
             ("shade_color", _("Shading's colour"), shade_color)]
@@ -210,8 +225,10 @@ def picture_dialog(win, img, show=True):
     def show_fields():
         s = style.currentData()
         wavy = s in ("waves", "spiral")
+        strokes = s == "sketch_lines"
         pair = s == "sketch" and two.isChecked()
-        for w, wanted in ((strength, wavy), (waves, wavy), (lift, wavy), (angle, not wavy),
+        for w, wanted in ((spacing, not strokes), (length, strokes),
+                          (strength, wavy), (waves, wavy), (lift, wavy), (angle, not wavy and not strokes),
                           (edges, s == "sketch"), (joined, s == "waves"), (two, s == "sketch"),
                           (contour_color, pair), (shade_color, pair)):
             row_of(w).setVisible(wanted)
@@ -220,6 +237,7 @@ def picture_dialog(win, img, show=True):
     def values_now():
         return {"style": style.currentData(), "width": width.value(), "spacing": spacing.value(),
                 "strength": strength.value(), "waves": waves.value(), "angle": angle.value(), "edges": edges.value(),
+                "length": length.value(),
                 "contrast": contrast.value(), "brightness": brightness.value(), "invert": invert.isChecked(),
                 "lift": lift.isChecked(), "joined": joined.isChecked(), "two_colours": two.isChecked(),
                 "contour_color": picked["contour_color"], "shade_color": picked["shade_color"]}
@@ -254,7 +272,7 @@ def picture_dialog(win, img, show=True):
     prev.ready.connect(show_result)
     prev.busy.connect(lambda b: b and status.setText(_("Working it out…")))
     style.currentIndexChanged.connect(lambda _i: (show_fields(), ask_preview()))
-    for w in (width, spacing, strength, waves, angle, edges, contrast, brightness):
+    for w in (width, spacing, strength, waves, angle, edges, length, contrast, brightness):
         w.valueChanged.connect(ask_preview)
     for w in (invert, lift, joined):
         w.toggled.connect(ask_preview)

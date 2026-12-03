@@ -101,6 +101,25 @@ def test_a_sketch_outlines_the_dark_areas_and_hatches_them_not_thin_lines():
     assert travel < 200
 
 
+def test_sketch_lines_draw_the_dark_parts_and_stay_off_the_paper():
+    """Sketch lines: strokes over a dark square and a thin dark line, none
+    out over the white paper round them; the same picture gives the same
+    strokes (a fixed seed)."""
+    def dark(x, y):
+        return 20 <= x < 60 and 20 <= y < 60 or (80 <= x < 140 and y == 40)
+    g = Grey([[1.0 if dark(x, y) else 0.0 for x in range(160)] for y in range(80)])
+    polys = picture.sketch_lines(g, 40.0, length=3.0)            # 0.25 mm a pixel
+    assert polys and polys == picture.sketch_lines(g, 40.0, length=3.0)
+    pts = [p for poly in polys for p in poly]
+    on_square = [p for p in pts if 4.5 <= p[0] <= 15.5 and 4.5 <= p[1] <= 15.5]
+    on_line = [p for p in pts if 19.5 <= p[0] <= 35.5 and 9.5 <= p[1] <= 11]
+    assert on_square and on_line                                   # both drawn, the thin line too
+    assert len(on_square) + len(on_line) == len(pts)               # nothing out over the paper
+    # the square is covered: strokes reach near all four of its sides
+    xs, ys = [p[0] for p in on_square], [p[1] for p in on_square]
+    assert min(xs) < 6.5 and max(xs) > 13.5 and min(ys) < 6.5 and max(ys) > 13.5
+
+
 def test_hatching_is_drawn_nearest_next():
     """Two dark blocks far apart: line by line the pen would travel between
     them on every line; nearest next it finishes one block, then the other."""

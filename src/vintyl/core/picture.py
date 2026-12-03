@@ -10,7 +10,11 @@ A picture drawn with a pen: its light and dark made of lines, in three styles.
   simple form) and its dark areas hatched (only areas, not thin lines: a
   line drawing keeps its lines as contours). Good for a picture with black
   and grey areas (a comic, a poster, a photo); a drawing made of thin
-  lines gets each line twice, one contour on each side.
+  lines gets each line twice, one contour on each side;
+- sketch lines: short strokes, as drawn by hand with a pencil (after
+  DrawingBotV3's "Sketch Lines"): from the darkest part of the picture a
+  stroke goes the darkest way, the picture is made lighter under it, and
+  the next stroke goes on from its end; strokes stay on the dark parts.
 
 The picture comes in as a Grey: rows of darkness (0 white .. 1 black), so
 this module needs no Qt; the window reads the file and scales it to about
@@ -25,7 +29,7 @@ import math
 
 from . import curves
 
-STYLES = ("waves", "spiral", "hatching", "sketch")
+STYLES = ("waves", "spiral", "hatching", "sketch", "sketch_lines")
 STEP_MM = 0.2                  # how far apart the points along a line are worked out
 SIMPLIFY_MM = 0.02             # points closer than this to a straight line are dropped
 HATCH_LEVELS = (0.2, 0.45, 0.7)        # darkness from which the 1st, 2nd and 3rd direction is drawn
@@ -34,6 +38,14 @@ SKETCH_PIXEL_MM = 0.2          # the sketch's contours are found at about this s
 SKETCH_LEVELS = (0.35, 0.6, 0.85)      # its hatching: from darker than the plain hatching's
 SKETCH_TONE_MM = 1.0           # an area is hatched when about this much around it is dark too
 SKETCH_MIN_MM = 1.0            # shorter contours are left out (grain)
+LINES_PIXEL_MM = 0.25          # sketch lines: the picture at about this size of a pixel
+LINES_DIRECTIONS = 48          # the ways a stroke may go from where the last one ended
+LINES_ERASE = 0.5              # darkness taken away under a drawn stroke
+LINES_STOP = 0.22              # a run of strokes ends when the best one is lighter than this
+LINES_RUN = 80                 # strokes in one run (one pen-down line) at most
+LINES_DONE = 0.30              # finished when the darkest part left is lighter than this
+LINES_PAPER = 0.08             # lighter than this is paper: a stroke stays off it ...
+LINES_OFF = 0.1                # ... but for this part of its length (no noise round the drawing)
 
 
 class Grey:
@@ -455,6 +467,82 @@ def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0):
     return _nearest_order(contours), _nearest_order(shading)
 
 
+def _pixels_of_line(x0, y0, x1, y1):
+    """The pixels (x, y) a straight line from (x0, y0) to (x1, y1) crosses."""
+    n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+    k = max(1, n - 1)
+    return [(int(round(x0 + (x1 - x0) * i / k)), int(round(y0 + (y1 - y0) * i / k))) for i in range(n)]
+
+
+def sketch_lines(grey, width_mm, length=3.5, seed=1):
+    """Short strokes, as drawn by hand (after DrawingBotV3's Sketch Lines):
+    find the darkest area, from its darkest pixel draw the stroke (length
+    0.3..1 x length mm) that goes over the darkest pixels, make the picture
+    lighter under it, go on from its end; a run ends where nothing dark is
+    left nearby and the next one starts at the darkest area again. A stroke
+    stays on the dark parts (no noise over the paper); where no stroke of
+    its length fits (a thin line, a dot), a shorter one is tried. grey: the
+    picture at about LINES_PIXEL_MM a pixel. Returns polylines in mm, one
+    per run, nearest next."""
+    import random
+    rnd = random.Random(seed)
+    w, h = grey.width, grey.height
+    px_mm = width_mm / w
+    d = [list(row) for row in grey.rows]
+    paper = [[v < LINES_PAPER for v in row] for row in d]
+    block = 8
+    bw, bh = (w + block - 1) // block, (h + block - 1) // block
+    sums = [[0.0] * bw for _ in range(bh)]
+    for y in range(h):
+        for x in range(w):
+            sums[y // block][x // block] += d[y][x]
+    angles = [(math.cos(2 * math.pi * k / LINES_DIRECTIONS), math.sin(2 * math.pi * k / LINES_DIRECTIONS))
+              for k in range(LINES_DIRECTIONS)]
+    longest = max(2.0, length / px_mm)
+
+    def lighten(px, py, amount):
+        old = d[py][px]
+        new = max(0.0, old - amount)
+        d[py][px] = new
+        sums[py // block][px // block] -= old - new
+
+    runs = []
+    while True:
+        by, bx = max(((j, i) for j in range(bh) for i in range(bw)), key=lambda t: sums[t[0]][t[1]])
+        x, y = max(((x, y) for y in range(by * block, min(h, by * block + block))
+                    for x in range(bx * block, min(w, bx * block + block))), key=lambda p: d[p[1]][p[0]])
+        if d[y][x] < LINES_DONE:
+            break
+        run = [(x, y)]
+        for _stroke in range(LINES_RUN):
+            best = None
+            reach = rnd.uniform(0.3 * longest, longest)
+            while best is None and reach >= 2:
+                for cx, cy in angles:
+                    x1, y1 = x + cx * reach, y + cy * reach
+                    if not (0 <= x1 <= w - 1 and 0 <= y1 <= h - 1):
+                        continue
+                    pix = _pixels_of_line(x, y, x1, y1)[1:]
+                    if sum(1 for px, py in pix if paper[py][px]) > LINES_OFF * len(pix):
+                        continue                       # it would run out over the paper
+                    v = sum(d[py][px] for px, py in pix) / len(pix)
+                    if best is None or v > best[0]:
+                        best = (v, x1, y1, pix)
+                reach /= 2
+            if best is None or best[0] < LINES_STOP:
+                break
+            _v, x1, y1, pix = best
+            for px, py in [(int(round(x)), int(round(y)))] + pix:
+                lighten(px, py, LINES_ERASE)
+            x, y = x1, y1
+            run.append((x, y))
+        sx, sy = int(round(run[0][0])), int(round(run[0][1]))
+        lighten(sx, sy, 1.0)                           # never the start of a run again
+        if len(run) > 1:
+            runs.append([((px + 0.5) * px_mm, (py + 0.5) * px_mm) for px, py in run])
+    return _nearest_order(runs)
+
+
 def draw(style, grey, width_mm, **values):
     """The lines of a picture in a style (STYLES), with its values."""
     if style == "waves":
@@ -471,4 +559,6 @@ def draw(style, grey, width_mm, **values):
     if style == "sketch":
         keys = ("spacing", "angle", "edges")
         return sketch(grey, width_mm, **{k: values[k] for k in keys if k in values})
+    if style == "sketch_lines":
+        return sketch_lines(grey, width_mm, **{k: values[k] for k in ("length",) if k in values})
     raise ValueError("no such style: %r" % (style,))

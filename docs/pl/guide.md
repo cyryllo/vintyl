@@ -387,7 +387,7 @@ projektu albo **Nowy kolor…**, np. czarny kontur i różowe wypełnienie
 
 **Obraz jako rysunek.** Plik → **Otwórz obraz jako rysunek…** (albo
 Otwórz i wybór pliku PNG, JPG, BMP, GIF lub WebP) rysuje zdjęcie albo obraz
-pisakiem: jego jasne i ciemne miejsca zrobione z linii, w jednym z czterech
+pisakiem: jego jasne i ciemne miejsca zrobione z linii, w jednym z pięciu
 stylów:
 - **Fale**: rzędy linii, które drgają jak zapis sejsmografu, wyżej i
   gęściej tam, gdzie obraz jest ciemniejszy;
@@ -399,7 +399,12 @@ stylów:
   pokreskowane (tylko obszary: cienka kreska obrazu zostaje konturem).
   Najlepszy do obrazu z czarnymi i szarymi plamami: komiksu, plakatu,
   zdjęcia. Rysunek z samych cienkich kresek dostaje każdą kreskę podwójnie,
-  po konturze z każdej strony.
+  po konturze z każdej strony;
+- **Szkic liniami**: krótkie kreski, jak rysowane ołówkiem: od najciemniejszego
+  miejsca kreska idzie tam, gdzie ciemniej, następna od jej końca, aż ciemne
+  się wyczerpie; kreski zostają na obrazie, żadna nie wychodzi na papier.
+  Dobry też do rysunku kreskowego (każda kreska rysowana raz). **Długość
+  kresek**: krótsze dają drobniejszy i wierniejszy szkic, ale dłuższe rysowanie.
 
 Ustaw **szerokość** (wysokość wynika z obrazu), **odstęp linii** (nie mniej
 niż grubość pisaka; mniejszy daje więcej szczegółów i dłuższe rysowanie),

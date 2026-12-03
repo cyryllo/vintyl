@@ -382,7 +382,7 @@ draws the fill: **As the shape**, another colour of the design, or
 
 **A picture as a drawing.** File → **Open a picture as a drawing…** (or
 Open, choosing a PNG, JPG, BMP, GIF or WebP) draws a photo or a picture with
-the pen, its light and dark made of lines, in one of four styles:
+the pen, its light and dark made of lines, in one of five styles:
 - **Waves**: rows of lines that wobble like a seismograph's trace, higher
   and faster where the picture is darker;
 - **Spiral**: one line from the middle outwards, wobbling the same way;
@@ -392,7 +392,12 @@ the pen, its light and dark made of lines, in one of four styles:
   areas hatched (areas only: a thin line of the picture stays a contour).
   Best for a picture with black and grey areas: a comic, a poster, a
   photo. A drawing made only of thin lines gets each line twice, one
-  contour on each side.
+  contour on each side;
+- **Sketch lines**: short strokes, as drawn by hand with a pencil: from the
+  darkest part a stroke goes the darkest way, then the next from its end,
+  until the dark is used up; strokes stay on the picture, none out over the
+  paper. Good for a line drawing too (each line drawn once). **Stroke
+  length**: shorter is finer and closer to the picture, and longer to draw.
 
 Set the **width** (the height follows the picture), the **line spacing**
 (not less than the pen's width; smaller gives more detail and takes longer),
