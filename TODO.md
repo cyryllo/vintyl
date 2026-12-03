@@ -11,21 +11,6 @@ Lista roboczych zadań Vintyla. Zrobione rzeczy przechodzą do
   manifestem; robi go właściciel (konto, przegląd Flathuba). Uprawnienie
   `--device=all` (port plotera) trzeba tam uzasadnić.
 
-## Obraz jako rysunek: kolejne style
-
-Etap po **Szkicu** (kontury z krawędzi + cieniowanie kreskami, w jednym
-albo w dwóch kolorach; dodany 3.12.2026). Wzór: style („Path Finding
-Modules”) programu DrawingBotV3, docs.drawingbotv3.com/en/latest/pfms.html
-(GPL-3; algorytmy piszemy po swojemu, w czystym Pythonie, bez numpy).
-Każdy styl najpierw jako próbka na obrazkach do oceny, dopiero potem do
-okna Obraz.
-
-- [ ] **Linie płynące** (ich „Streamlines” / „Flow Field”): linie wzdłuż
-  kształtów obrazu, gęstsze w ciemnych miejscach, jak grawiura.
-- [ ] Do rozważenia później: Voronoi (kropkowanie, siatki: wolne w
-  czystym Pythonie, kropki pisakiem = tysiące podniesień), Mozaika (każdy
-  kawałek obrazu innym stylem).
-
 ## Później
 
 - [ ] **Dopracowanie kolorów (0.9).** Uwagi po testach właściciela, gdy
@@ -51,6 +36,29 @@ okna Obraz.
   `doc/markdown/interface.md` (protokół), dokumentacja FluidNC (sprawdzić
   klucze `rc_servo` / `solenoid`), vankesteren/grbl-servo,
   bdring/Grbl_Pen_Servo. Bez takiej maszyny: testy z udawanym GRBL.
+
+## Bardzo później: kolejne style obrazu
+
+Na razie wystarczą: fale, spirala, kreskowanie, szkic (1 albo 2 kolory),
+szkic liniami, półton (decyzja właściciela 4.12.2026). Wzór: style
+DrawingBotV3 (docs.drawingbotv3.com/en/latest/pfms.html, GPL-3; algorytmy
+po swojemu, w czystym Pythonie). Próbki zrobione 4.12.2026:
+
+- [ ] **Linie płynące** (ich „Streamlines”): linie wzdłuż kierunku krawędzi
+  (tensor struktury z gradientu Sobela, wygładzony ~3 mm), rozstaw
+  0,55–3 mm zależnie od ciemności, start z siatki punktów od
+  najciemniejszych, linia kończy się przy innej linii albo na jasnym.
+  Na zdjęciu wygląda jak rycina (najlepiej); na komiksie czarne plamy
+  wychodzą za rzadko. Liczenie 4–7 s.
+- [ ] **Voronoi (kropkowanie)**: punkty losowane według ciemności, kilka
+  przebiegów Lloyda ważonych ciemnością, kropka = małe kółko. Ładne, ale
+  każda kropka to podniesienie pisaka (np. 4700 na obrazek 150 mm).
+- [ ] **Mozaika**: prostokąty (podział jak w drzewie) wypełnione różnymi
+  stylami (kreskowanie, fale, szkic liniami). Efekt zaskakujący, ale
+  chaotyczny.
+
+Odrzucone, nie proponować: jedna ciągła linia (TSP), Sketch Curves, Sketch
+Squares, Sketch Sweeping Curves, linie środkiem (centerline).
 
 ## Na koniec
 
