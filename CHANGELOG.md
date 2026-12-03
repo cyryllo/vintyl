@@ -12,6 +12,9 @@
   strokes follow its dark and stop when it is used up. They stay on the picture: a stroke that would run out
   over the paper is not drawn (no noise round the drawing), and a thin line or a dot gets a shorter stroke.
   Stroke length: shorter is finer. Good for comics and line drawings alike (each line drawn once).
+- Halftone, a sixth style: filled dots in a square grid, their area as dark as the picture round them, as
+  in a newspaper photo. Each dot is one spiral (the pen goes down once a dot), as wide apart as the pen
+  draws. Dot spacing sets the detail. Best for photos and big sizes.
 - Hatching is drawn nearest next, as the sketch: line by line the pen travelled over every white gap of
   the picture (a comic of 150 mm: 37 m of travel, now under 5 m).
 

@@ -120,6 +120,27 @@ def test_sketch_lines_draw_the_dark_parts_and_stay_off_the_paper():
     assert min(xs) < 6.5 and max(xs) > 13.5 and min(ys) < 6.5 and max(ys) > 13.5
 
 
+def test_halftone_dots_grow_with_the_dark():
+    """Halftone: dots in a square grid, none on white, bigger where darker;
+    each dot one spiral (one pen-down), inside its own cell's reach."""
+    g = Grey([[0.0 if x < 20 else (0.25 if x < 40 else 1.0) for x in range(60)] for _y in range(20)])
+    dots = picture.halftone(g, 60.0, spacing=2.0, pen=0.4)        # 1 mm a pixel
+    def middle(dot):                                           # the middle of its box
+        xs, ys = [x for x, _y in dot], [y for _x, y in dot]
+        return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    def radius(dot):
+        xs = [x for x, _y in dot]
+        return (max(xs) - min(xs)) / 2
+    assert dots and all(middle(d)[0] > 20 for d in dots)           # nothing on the white third
+    grey_r = [radius(d) for d in dots if middle(d)[0] < 40]
+    black_r = [radius(d) for d in dots if middle(d)[0] > 40]
+    assert grey_r and black_r and max(grey_r) < min(black_r)
+    assert abs(min(black_r) - 1.1) < 0.05                          # full black: 0.55 x the spacing
+    assert all(abs(r - 0.55) < 0.05 for r in grey_r)               # a quarter dark: half the radius
+    xs = sorted({round(middle(d)[0], 1) for d in dots})
+    assert all(abs((b - a) - 2.0) < 0.15 for a, b in zip(xs, xs[1:]))   # a square grid, 2 mm
+
+
 def test_hatching_is_drawn_nearest_next():
     """Two dark blocks far apart: line by line the pen would travel between
     them on every line; nearest next it finishes one block, then the other."""

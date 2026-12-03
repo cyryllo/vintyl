@@ -65,7 +65,7 @@ Windows-only software such as SignMaster, so they can be used on Linux.
 the stroke on, outside or inside the line and nine fill patterns. **A
 picture as a drawing**: a photo (PNG, JPG) drawn with lines, as seismograph
 waves, a spiral, hatching, a sketch (contours and hatched shading, in one
-or two colours) or sketch lines (short pencil strokes), with a live preview.
+or two colours), sketch lines (short pencil strokes) or halftone dots, with a live preview.
 
 **Colours**: an SVG of several colours opens in its colours (similar ones
 merged, so one pen draws them; you see and change what goes where). The

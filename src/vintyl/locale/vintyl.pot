@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:29+0100\n"
+"POT-Creation-Date: 2026-12-03 23:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -718,6 +718,11 @@ msgid "Distance"
 msgstr ""
 
 msgid ""
+"Distance between the dots' middles. Smaller: more detail, many more dots "
+"to draw"
+msgstr ""
+
+msgid ""
 "Distance between the grid's lines; drawing and nodes snap to them while "
 "the grid is on"
 msgstr ""
@@ -752,6 +757,9 @@ msgid ""
 msgstr ""
 
 msgid "Don't save"
+msgstr ""
+
+msgid "Dot spacing"
 msgstr ""
 
 msgid "Drag between two points to measure"
@@ -1001,6 +1009,9 @@ msgid "H."
 msgstr ""
 
 msgid "HPGL: 40 units per mm on most cutters. Check with a 20 mm square."
+msgstr ""
+
+msgid "Halftone"
 msgstr ""
 
 msgid "Hatching"

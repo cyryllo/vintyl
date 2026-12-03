@@ -23,7 +23,7 @@ MAX_COLUMNS = 700               # the grey picture's width at most, whatever the
 PICTURE_FILTER = "*.png *.jpg *.jpeg *.bmp *.gif *.webp"
 EXTENSIONS = tuple(ext[1:] for ext in PICTURE_FILTER.split())
 STYLE_NAMES = (("waves", N_("Waves")), ("spiral", N_("Spiral")), ("hatching", N_("Hatching")),
-               ("sketch", N_("Sketch")), ("sketch_lines", N_("Sketch lines")))
+               ("sketch", N_("Sketch")), ("sketch_lines", N_("Sketch lines")), ("halftone", N_("Halftone")))
 SKETCH_COLUMNS = 1200           # the sketch's contours: the picture at most this many pixels across
 LINES_COLUMNS = 700             # sketch lines: at most this many pixels across (plain Python: a big
                                 # picture gets bigger pixels, still worked out in a few seconds)
@@ -88,7 +88,7 @@ def lines_of(img, values):
     """The polylines (mm) of the picture with the window's values."""
     if values["style"] == "sketch":
         grey = sketch_grey(img, values["width"])
-    elif values["style"] == "sketch_lines":
+    elif values["style"] in ("sketch_lines", "halftone"):
         grey = sketch_grey(img, values["width"], picture.LINES_PIXEL_MM, LINES_COLUMNS)
     else:
         grey = grey_of(img, values["width"], values["spacing"])
@@ -96,6 +96,9 @@ def lines_of(img, values):
         values.get("contrast", 100.0) / 100.0, values.get("brightness", 0.0) / 100.0, values.get("invert", False))
     if values["style"] == "sketch_lines":
         return picture.draw("sketch_lines", grey, values["width"], length=values.get("length", 3.5))
+    if values["style"] == "halftone":
+        return picture.draw("halftone", grey, values["width"], spacing=values.get("dots", 1.8),
+                            pen=values.get("pen", 0.4))
     spacing = values["spacing"]
     kw = {"spacing": spacing}
     if values["style"] in ("waves", "spiral"):
@@ -150,6 +153,10 @@ def picture_dialog(win, img, show=True):
     waves.setToolTip(_("Waves in one centimetre where the picture is black (fewer where it is lighter)"))
     angle = _spin(180.0, 1, "°", minimum=-180.0)
     angle.setValue(num("angle", 45.0))
+    dots = _spin(20.0, 1, " mm", minimum=0.8)
+    dots.setSingleStep(0.1)
+    dots.setValue(num("dots", 1.8))
+    dots.setToolTip(_("Distance between the dots' middles. Smaller: more detail, many more dots to draw"))
     length = _spin(20.0, 1, " mm", minimum=1.0)
     length.setSingleStep(0.5)
     length.setValue(num("length", 3.5))
@@ -209,7 +216,7 @@ def picture_dialog(win, img, show=True):
     lay.addWidget(status)
     rows = [("style", None, style), ("width", _("Width"), width), ("spacing", _("Line spacing"), spacing),
             ("strength", _("Wave height"), strength), ("waves", _("Waves per cm"), waves),
-            ("angle", _("Angle"), angle), ("length", _("Stroke length"), length), ("edges", _("Contours"), edges),
+            ("angle", _("Angle"), angle), ("length", _("Stroke length"), length), ("dots", _("Dot spacing"), dots), ("edges", _("Contours"), edges),
             ("contrast", _("Contrast"), contrast),
             ("brightness", _("Brightness"), brightness), ("invert", None, invert), ("lift", None, lift),
             ("joined", None, joined), ("two_colours", None, two), ("contour_color", _("Contours' colour"), contour_color),
@@ -226,9 +233,11 @@ def picture_dialog(win, img, show=True):
         s = style.currentData()
         wavy = s in ("waves", "spiral")
         strokes = s == "sketch_lines"
+        halftone = s == "halftone"
         pair = s == "sketch" and two.isChecked()
-        for w, wanted in ((spacing, not strokes), (length, strokes),
-                          (strength, wavy), (waves, wavy), (lift, wavy), (angle, not wavy and not strokes),
+        for w, wanted in ((spacing, not strokes and not halftone), (length, strokes), (dots, halftone),
+                          (strength, wavy), (waves, wavy), (lift, wavy),
+                          (angle, not wavy and not strokes and not halftone),
                           (edges, s == "sketch"), (joined, s == "waves"), (two, s == "sketch"),
                           (contour_color, pair), (shade_color, pair)):
             row_of(w).setVisible(wanted)
@@ -237,7 +246,8 @@ def picture_dialog(win, img, show=True):
     def values_now():
         return {"style": style.currentData(), "width": width.value(), "spacing": spacing.value(),
                 "strength": strength.value(), "waves": waves.value(), "angle": angle.value(), "edges": edges.value(),
-                "length": length.value(),
+                "length": length.value(), "dots": dots.value(),
+                "pen": win.pen_width.value() if hasattr(win, "pen_width") else 0.4,
                 "contrast": contrast.value(), "brightness": brightness.value(), "invert": invert.isChecked(),
                 "lift": lift.isChecked(), "joined": joined.isChecked(), "two_colours": two.isChecked(),
                 "contour_color": picked["contour_color"], "shade_color": picked["shade_color"]}
@@ -272,7 +282,7 @@ def picture_dialog(win, img, show=True):
     prev.ready.connect(show_result)
     prev.busy.connect(lambda b: b and status.setText(_("Working it out…")))
     style.currentIndexChanged.connect(lambda _i: (show_fields(), ask_preview()))
-    for w in (width, spacing, strength, waves, angle, edges, length, contrast, brightness):
+    for w in (width, spacing, strength, waves, angle, edges, length, dots, contrast, brightness):
         w.valueChanged.connect(ask_preview)
     for w in (invert, lift, joined):
         w.toggled.connect(ask_preview)

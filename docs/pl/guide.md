@@ -387,7 +387,7 @@ projektu albo **Nowy kolor…**, np. czarny kontur i różowe wypełnienie
 
 **Obraz jako rysunek.** Plik → **Otwórz obraz jako rysunek…** (albo
 Otwórz i wybór pliku PNG, JPG, BMP, GIF lub WebP) rysuje zdjęcie albo obraz
-pisakiem: jego jasne i ciemne miejsca zrobione z linii, w jednym z pięciu
+pisakiem: jego jasne i ciemne miejsca zrobione z linii, w jednym z sześciu
 stylów:
 - **Fale**: rzędy linii, które drgają jak zapis sejsmografu, wyżej i
   gęściej tam, gdzie obraz jest ciemniejszy;
@@ -404,7 +404,11 @@ stylów:
   miejsca kreska idzie tam, gdzie ciemniej, następna od jej końca, aż ciemne
   się wyczerpie; kreski zostają na obrazie, żadna nie wychodzi na papier.
   Dobry też do rysunku kreskowego (każda kreska rysowana raz). **Długość
-  kresek**: krótsze dają drobniejszy i wierniejszy szkic, ale dłuższe rysowanie.
+  kresek**: krótsze dają drobniejszy i wierniejszy szkic, ale dłuższe rysowanie;
+- **Półton**: pełne kropki na równej kratce, większe tam, gdzie obraz jest
+  ciemniejszy, jak zdjęcie w gazecie. Najlepszy do zdjęć i dużych formatów:
+  każda kropka to jedno opuszczenie pisaka (jedna spirala), więc mały
+  **odstęp kropek** daje szczegóły i długie rysowanie.
 
 Ustaw **szerokość** (wysokość wynika z obrazu), **odstęp linii** (nie mniej
 niż grubość pisaka; mniejszy daje więcej szczegółów i dłuższe rysowanie),

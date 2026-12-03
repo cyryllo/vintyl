@@ -14,7 +14,10 @@ A picture drawn with a pen: its light and dark made of lines, in three styles.
 - sketch lines: short strokes, as drawn by hand with a pencil (after
   DrawingBotV3's "Sketch Lines"): from the darkest part of the picture a
   stroke goes the darkest way, the picture is made lighter under it, and
-  the next stroke goes on from its end; strokes stay on the dark parts.
+  the next stroke goes on from its end; strokes stay on the dark parts;
+- halftone: filled dots in a square grid, bigger where the picture is
+  darker, as in a newspaper photo; each dot is one spiral, so the pen goes
+  down once a dot. Best for photos.
 
 The picture comes in as a Grey: rows of darkness (0 white .. 1 black), so
 this module needs no Qt; the window reads the file and scales it to about
@@ -29,7 +32,7 @@ import math
 
 from . import curves
 
-STYLES = ("waves", "spiral", "hatching", "sketch", "sketch_lines")
+STYLES = ("waves", "spiral", "hatching", "sketch", "sketch_lines", "halftone")
 STEP_MM = 0.2                  # how far apart the points along a line are worked out
 SIMPLIFY_MM = 0.02             # points closer than this to a straight line are dropped
 HATCH_LEVELS = (0.2, 0.45, 0.7)        # darkness from which the 1st, 2nd and 3rd direction is drawn
@@ -543,6 +546,40 @@ def sketch_lines(grey, width_mm, length=3.5, seed=1):
     return _nearest_order(runs)
 
 
+def halftone(grey, width_mm, spacing=1.8, pen=0.4):
+    """Filled dots in a square grid spacing mm apart, each as dark as the
+    picture round it: its area grows with the darkness (a full black cell is
+    covered, the dots just touch past each other). A dot is one spiral from
+    its middle out, pen mm between the turns, with a round at the edge; dots
+    smaller than the pen leaves are left out. Polylines in mm, nearest next."""
+    w, h = size_of(grey, width_mm)
+    px = w / grey.width
+    r_full = spacing * 0.55
+    dots = []
+    y = spacing / 2.0
+    while y < h:
+        x = spacing / 2.0
+        while x < w:
+            x0, x1 = int((x - spacing / 2) / px), max(int((x - spacing / 2) / px) + 1, int((x + spacing / 2) / px))
+            y0, y1 = int((y - spacing / 2) / px), max(int((y - spacing / 2) / px) + 1, int((y + spacing / 2) / px))
+            cells = [grey.rows[yy][xx] for yy in range(max(0, y0), min(grey.height, y1))
+                     for xx in range(max(0, x0), min(grey.width, x1))]
+            dark = sum(cells) / len(cells) if cells else 0.0
+            r = r_full * math.sqrt(max(0.0, dark))
+            if r >= pen * 0.6:
+                turns = max(1.0, r / pen)
+                n = int(turns * 16)
+                dot = [(x + r * i / n * math.cos(2 * math.pi * turns * i / n),
+                        y + r * i / n * math.sin(2 * math.pi * turns * i / n)) for i in range(n + 1)]
+                end = 2 * math.pi * turns
+                dot += [(x + r * math.cos(end + 2 * math.pi * k / 24), y + r * math.sin(end + 2 * math.pi * k / 24))
+                        for k in range(1, 25)]                   # once round the edge: a clean outline
+                dots.append(dot)
+            x += spacing
+        y += spacing
+    return _nearest_order(dots)
+
+
 def draw(style, grey, width_mm, **values):
     """The lines of a picture in a style (STYLES), with its values."""
     if style == "waves":
@@ -561,4 +598,6 @@ def draw(style, grey, width_mm, **values):
         return sketch(grey, width_mm, **{k: values[k] for k in keys if k in values})
     if style == "sketch_lines":
         return sketch_lines(grey, width_mm, **{k: values[k] for k in ("length",) if k in values})
+    if style == "halftone":
+        return halftone(grey, width_mm, **{k: values[k] for k in ("spacing", "pen") if k in values})
     raise ValueError("no such style: %r" % (style,))

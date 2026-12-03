@@ -382,7 +382,7 @@ draws the fill: **As the shape**, another colour of the design, or
 
 **A picture as a drawing.** File → **Open a picture as a drawing…** (or
 Open, choosing a PNG, JPG, BMP, GIF or WebP) draws a photo or a picture with
-the pen, its light and dark made of lines, in one of five styles:
+the pen, its light and dark made of lines, in one of six styles:
 - **Waves**: rows of lines that wobble like a seismograph's trace, higher
   and faster where the picture is darker;
 - **Spiral**: one line from the middle outwards, wobbling the same way;
@@ -397,7 +397,11 @@ the pen, its light and dark made of lines, in one of five styles:
   darkest part a stroke goes the darkest way, then the next from its end,
   until the dark is used up; strokes stay on the picture, none out over the
   paper. Good for a line drawing too (each line drawn once). **Stroke
-  length**: shorter is finer and closer to the picture, and longer to draw.
+  length**: shorter is finer and closer to the picture, and longer to draw;
+- **Halftone**: filled dots in a square grid, bigger where the picture is
+  darker, as in a newspaper photo. Best for photos and big sizes: each dot
+  is one pen-down (one spiral), so small **dot spacing** gives detail and
+  a long drawing.
 
 Set the **width** (the height follows the picture), the **line spacing**
 (not less than the pen's width; smaller gives more detail and takes longer),
