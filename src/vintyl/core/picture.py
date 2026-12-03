@@ -41,6 +41,7 @@ SKETCH_PIXEL_MM = 0.2          # the sketch's contours are found at about this s
 SKETCH_LEVELS = (0.35, 0.6, 0.85)      # its hatching: from darker than the plain hatching's
 SKETCH_TONE_MM = 1.0           # an area is hatched when about this much around it is dark too
 SKETCH_MIN_MM = 1.0            # shorter contours are left out (grain)
+SKETCH_INSET_MM = 0.3          # the shading stops this far inside the dark area (the contour lies on its edge)
 LINES_PIXEL_MM = 0.25          # sketch lines: the picture at about this size of a pixel
 LINES_DIRECTIONS = 48          # the ways a stroke may go from where the last one ended
 LINES_ERASE = 0.5              # darkness taken away under a drawn stroke
@@ -437,6 +438,45 @@ def _smaller(rows, cols):
     return out
 
 
+def _dark_inside(rows, reach):
+    """The dark area of a picture (darker than half) made narrower by reach
+    pixels all round: rows of booleans (a square neighbourhood, separable)."""
+    h, w = len(rows), len(rows[0])
+    dark = [[v >= 0.5 for v in row] for row in rows]
+    if reach <= 0:
+        return dark
+
+    def narrow(line):
+        n = len(line)
+        return [all(line[max(0, i - reach):min(n, i + reach + 1)]) for i in range(n)]
+    across = [narrow(row) for row in dark]
+    down = [narrow(col) for col in zip(*across)]
+    return [list(row) for row in zip(*down)]
+
+
+def _cut_to(polys, inside, px_mm, step=0.1):
+    """The polylines kept only over the `inside` pixels (px_mm a pixel): each
+    worked along every `step` mm and split where it leaves."""
+    h, w = len(inside), len(inside[0])
+    out = []
+    for line in polys:
+        run = []
+        for a, b in zip(line, line[1:]):
+            n = max(1, int(math.ceil(math.dist(a, b) / step)))
+            for i in range(n + (1 if b is line[-1] else 0)):
+                x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
+                cx, cy = int(x / px_mm), int(y / px_mm)
+                if 0 <= cx < w and 0 <= cy < h and inside[cy][cx]:
+                    run.append((x, y))
+                    continue
+                if len(run) > 1:
+                    out.append(run)
+                run = []
+        if len(run) > 1:
+            out.append(run)
+    return _finish(out)
+
+
 def _pattern_on_dark(pattern, tone, w, h, spacing, angle):
     """A fill pattern (vintyl.core.patterns: lines, waves, honeycomb...) laid
     over the whole picture, w x h mm, and kept only where the tone is dark
@@ -497,6 +537,10 @@ def sketch_parts(grey, width_mm, spacing=1.0, angle=45.0, edges=50.0, pattern="t
         shading = _pattern_on_dark(pattern, tone, w, h, spacing, angle)
     else:
         shading = hatching(tone, width_mm, spacing=spacing, angle=angle, levels=SKETCH_LEVELS)
+    # the tone is coarse (two pixels a line): cut the shading to the sharp picture's dark area,
+    # a little inside it, so it never crosses the contour drawn on its edge
+    if edges > 0:
+        shading = _cut_to(shading, _dark_inside(grey.rows, int(round(SKETCH_INSET_MM / k))), k)
     return _nearest_order(contours), _nearest_order(shading)
 
 
