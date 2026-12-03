@@ -546,6 +546,32 @@ def sketch_lines(grey, width_mm, length=3.5, seed=1):
     return _nearest_order(runs)
 
 
+HALFTONE_TOLERANCE_MM = 0.05   # a dot's spiral strays at most this far from a true circle
+
+
+def _spiral_dot(x, y, r, pen):
+    """A filled dot: a spiral from (x, y) out to radius r, pen mm between its
+    turns, then once round the edge (a clean outline). As few points as keep
+    it within HALFTONE_TOLERANCE_MM of round: a plotter slows down at every
+    point, and thousands of dots make a big drawing."""
+    turns = max(1.0, r / pen)
+    end = 2 * math.pi * turns
+
+    def step(radius):                    # the angle a chord of this radius may take
+        radius = max(radius, HALFTONE_TOLERANCE_MM * 2)
+        return 2 * math.acos(max(-1.0, 1 - HALFTONE_TOLERANCE_MM / radius))
+    pts = [(x, y)]
+    a = 0.0
+    while a < end:
+        a = min(end, a + step(r * a / end))
+        rr = r * a / end
+        pts.append((x + rr * math.cos(a), y + rr * math.sin(a)))
+    n = max(6, int(math.ceil(2 * math.pi / step(r))))
+    pts += [(x + r * math.cos(end + 2 * math.pi * k / n), y + r * math.sin(end + 2 * math.pi * k / n))
+            for k in range(1, n + 1)]
+    return pts
+
+
 def halftone(grey, width_mm, spacing=1.8, pen=0.4):
     """Filled dots in a square grid spacing mm apart, each as dark as the
     picture round it: its area grows with the darkness (a full black cell is
@@ -567,13 +593,7 @@ def halftone(grey, width_mm, spacing=1.8, pen=0.4):
             dark = sum(cells) / len(cells) if cells else 0.0
             r = r_full * math.sqrt(max(0.0, dark))
             if r >= pen * 0.6:
-                turns = max(1.0, r / pen)
-                n = int(turns * 16)
-                dot = [(x + r * i / n * math.cos(2 * math.pi * turns * i / n),
-                        y + r * i / n * math.sin(2 * math.pi * turns * i / n)) for i in range(n + 1)]
-                end = 2 * math.pi * turns
-                dot += [(x + r * math.cos(end + 2 * math.pi * k / 24), y + r * math.sin(end + 2 * math.pi * k / 24))
-                        for k in range(1, 25)]                   # once round the edge: a clean outline
+                dot = _spiral_dot(x, y, r, pen)
                 dots.append(dot)
             x += spacing
         y += spacing

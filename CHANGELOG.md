@@ -18,6 +18,13 @@
 - Hatching is drawn nearest next, as the sketch: line by line the pen travelled over every white gap of
   the picture (a comic of 150 mm: 37 m of travel, now under 5 m).
 
+**Fixed**
+- A double click on a picture drawn with lines (or the node tool) froze the window: it put a mark on each of
+  its tens of thousands of nodes. An element of more than 2000 nodes is now left whole, and the status line
+  says why.
+- Halftone dots have as few points as keep them round (within 0.05 mm): a photo of 150 mm went from 381 000
+  points to 148 000, so the window keeps up and the cutter, which slows down at every point, draws faster.
+
 ## 0.9.5
 
 A sketch from a picture, in one or two colours, and a time estimate that

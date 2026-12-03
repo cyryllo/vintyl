@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-03 23:42+0100\n"
+"POT-Creation-Date: 2026-12-03 23:48+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -23,6 +23,14 @@ msgid "%(n)d colour, one after another: %(names)s."
 msgid_plural "%(n)d colours, one after another: %(names)s."
 msgstr[0] "%(n)d color, uno tras otro: %(names)s."
 msgstr[1] "%(n)d colores, uno tras otro: %(names)s."
+
+#, python-format
+msgid ""
+"%(n)d nodes: too many to edit one by one (at most %(most)d). Move, resize"
+" or turn it as a whole."
+msgstr ""
+"%(n)d nodos: demasiados para editarlos uno a uno (como máximo %(most)d). "
+"Mueve, escala o gira el conjunto."
 
 #, python-format
 msgid "%(name)s, filled with %(fill)s"

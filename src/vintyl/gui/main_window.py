@@ -215,6 +215,7 @@ class MainWindow(QMainWindow):
         s.nudged.connect(self._on_moved)
         s.nodes_changed.connect(self._on_nodes_changed)
         s.edit_nodes.connect(self._on_edit_nodes)
+        s.too_many_nodes.connect(self._too_many_nodes)
         s.cancel_tool.connect(lambda: self.set_tool("select"))
         s.node_selection.connect(self._on_node_selection)
         s.cursor.connect(lambda x, y: self.cursor_label.setText(_("Cursor: %.1f / %.1f mm") % (x, y)))
@@ -3598,9 +3599,18 @@ class MainWindow(QMainWindow):
         self.refresh()
 
     def _on_edit_nodes(self, element):
+        from vintyl.gui.canvas import NODE_EDIT_MOST, node_count
+        if node_count(element) > NODE_EDIT_MOST:
+            self._too_many_nodes(node_count(element))
+            return
         self.selected = element
         self.view.select(element)
         self.set_tool("nodes")
+
+    def _too_many_nodes(self, n):
+        from vintyl.gui.canvas import NODE_EDIT_MOST
+        self.statusBar().showMessage(_("%(n)d nodes: too many to edit one by one (at most %(most)d). Move, resize "
+                                       "or turn it as a whole.") % {"n": n, "most": NODE_EDIT_MOST}, 8000)
 
     def _on_node_selection(self, n):
         if self.view.tool == "nodes" and n:

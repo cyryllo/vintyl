@@ -86,6 +86,14 @@ def painter_path(subpaths):
     return path
 
 
+
+NODE_EDIT_MOST = 2000         # more nodes than this are not edited one by one (a picture as lines)
+
+
+def node_count(element):
+    """How many nodes an element's paths have."""
+    return sum(len(sp["nodes"]) for sp in element.paths)
+
 class CanvasSignals(QObject):
     selected = Signal(object)                 # the first selected element, or None
     selection = Signal(list)                  # every selected element
@@ -103,6 +111,7 @@ class CanvasSignals(QObject):
     nodes_changed = Signal(object, list, bool)  # element, its new paths (view mm), unused
     node_selection = Signal(int)              # number of selected nodes in the node tool
     edit_nodes = Signal(object)               # element double-clicked with the select tool
+    too_many_nodes = Signal(int)              # the node tool refused an element of this many nodes
     cancel_tool = Signal()                    # Escape in a drawing tool
     resized = Signal(list, QRectF, QRectF)    # elements, their box before and after (view mm)
 
@@ -820,6 +829,12 @@ class MaterialView(QGraphicsView):
     def _place_nodes(self, item):
         if item is None or not item.element.paths:
             self.node_editor.detach()
+            return
+        n = node_count(item.element)
+        if n > NODE_EDIT_MOST:
+            # a picture drawn with lines has tens of thousands: a mark on each froze the window
+            self.node_editor.detach()
+            self.signals.too_many_nodes.emit(n)
             return
         # the element's paths are in scene coordinates, the item sits at (0, 0)
         self.node_editor.attach(item, item.element.paths)

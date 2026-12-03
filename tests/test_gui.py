@@ -2370,6 +2370,24 @@ def test_the_help_menu_opens_its_windows(win, monkeypatch):
     assert {"About Vintyl", "Keyboard shortcuts", "Access to the cutter", "Diagnostic report"} <= set(opened)
 
 
+def test_a_picture_of_many_nodes_is_not_edited_node_by_node(win, tmp_path):
+    """A picture as dots has tens of thousands of nodes: a double click (or
+    the node tool) leaves it whole and says why, instead of freezing on a
+    mark for each node."""
+    from vintyl.gui import canvas
+    win.tool_box.setCurrentIndex(win.tool_box.findData("pen"))
+    e = win.import_picture(_gradient_png(tmp_path / "g.png"), {"style": "halftone", "width": 60.0, "spacing": 2.0,
+                                                               "dots": 1.0, "pen": 0.3, "contrast": 100.0,
+                                                               "brightness": 0.0, "invert": False})
+    assert canvas.node_count(e) > canvas.NODE_EDIT_MOST
+    win.view.signals.edit_nodes.emit(e)                            # the double click
+    assert win.view.tool == "select" and "too many" in win.statusBar().currentMessage()
+    win.statusBar().clearMessage()
+    win.set_tool("nodes")                                          # the N key
+    assert win.view.node_editor.item is None and "too many" in win.statusBar().currentMessage()
+    win.set_tool("select")
+
+
 def test_support_the_project_opens_the_coffee_page(win, monkeypatch):
     """Help → Support the project, and its button on the ribbon: the author's
     page on buycoffee.to in the browser, and a thank you."""
