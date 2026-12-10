@@ -23,7 +23,7 @@ source and the licence.
 
 | From | What in Vintyl | Licence |
 |---|---|---|
-| [Kerfly](https://github.com/cyryllo/Kerfly) | drawing and editing: curves, shapes, nodes, snapping, offsets, fills, ready shapes, patterns, the sheet; the website's layout and style | GPL-3.0-or-later |
+| [Kerfly](https://github.com/cyryllo/Kerfly) | drawing and editing: curves, shapes, nodes, snapping, offsets, fills, ready shapes, patterns, the sheet; the website's layout and style; the GRBL connection (`vintyl/core/grbl.py`) and its stand-in board in the tests | GPL-3.0-or-later |
 | [K40 Whisperer](https://www.scorchworks.com/K40whisperer/k40whisperer.html) by Scorch, through Kerfly | the DXF reader (`vintyl/core/dxf_reader.py`, unchanged) | GPL-3.0-or-later |
 
 ## Ideas and references (no code copied)

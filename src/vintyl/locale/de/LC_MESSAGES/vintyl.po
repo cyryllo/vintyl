@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:22+0100\n"
+"POT-Creation-Date: 2026-12-10 17:35+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -35,6 +35,10 @@ msgstr ""
 #, python-format
 msgid "%(name)s, filled with %(fill)s"
 msgstr "%(name)s, gefüllt mit %(fill)s"
+
+#, python-format
+msgid "%(problem)s The plotter was stopped at line %(n)d: %(line)s"
+msgstr "%(problem)s Der Plotter wurde bei Zeile %(n)d angehalten: %(line)s"
 
 #, python-format
 msgid "%(w).0f × %(h).0f mm"
@@ -159,6 +163,12 @@ msgstr ""
 #, python-format
 msgid "%s is not there. Is the cutter connected by USB and switched on?"
 msgstr "%s ist nicht da. Ist der Plotter per USB angeschlossen und eingeschaltet?"
+
+#, python-format
+msgid "%s is not there. Is the plotter connected by USB and switched on?"
+msgstr ""
+"%s ist nicht vorhanden. Ist der Plotter per USB angeschlossen und "
+"eingeschaltet?"
 
 #, python-format
 msgid "%s was saved by a newer Vintyl; please update Vintyl to open it."
@@ -1056,6 +1066,11 @@ msgstr ""
 "Freihand: mit gedrückter Taste zeichnen; endet sie am Anfang, schließt "
 "sie sich"
 
+msgid "G-code is locked during an alarm or a jog: unlock ($X) or home ($H)"
+msgstr ""
+"G-Code ist während eines Alarms oder Jogs gesperrt: entsperren ($X) oder "
+"referenzieren ($H)"
+
 msgid "Gap"
 msgstr "Abstand"
 
@@ -1146,6 +1161,9 @@ msgstr ""
 "Löcher und Formen in anderen werden vor diesen geschnitten, damit nie ein"
 " Teil freigeschnitten wird, solange seine Löcher noch fehlen. Aus: genau "
 "die Reihenfolge der Liste."
+
+msgid "Homing is switched off on this board ($22=0)."
+msgstr "Die Referenzfahrt ist auf diesem Board ausgeschaltet ($22=0)."
 
 msgid "Honeycomb"
 msgstr "Waben"
@@ -1379,6 +1397,14 @@ msgstr "Hellgrau"
 msgid "Line"
 msgstr "Linie"
 
+#, python-format
+msgid ""
+"Line %(n)d is too long for GRBL (%(len)d characters, %(max)d at most): "
+"%(line)s"
+msgstr ""
+"Zeile %(n)d ist zu lang für GRBL (%(len)d Zeichen, höchstens %(max)d): "
+"%(line)s"
+
 msgid "Line spacing"
 msgstr "Linienabstand"
 
@@ -1518,6 +1544,14 @@ msgstr "Neues Material"
 
 msgid "New version"
 msgstr "Neue Version"
+
+#, python-format
+msgid ""
+"No GRBL or FluidNC board answered on %(port)s. Is the port right and its "
+"speed %(baud)d?"
+msgstr ""
+"Auf %(port)s hat kein GRBL- oder FluidNC-Board geantwortet. Ist der Port "
+"richtig und seine Geschwindigkeit %(baud)d?"
 
 msgid "No command matches."
 msgstr "Kein Befehl passt."
@@ -1840,6 +1874,10 @@ msgstr "QR-Code"
 
 msgid "Quit"
 msgstr "Beenden"
+
+#, python-format
+msgid "Reading from %s failed: %s"
+msgstr "Lesen von %s fehlgeschlagen: %s"
 
 msgctxt "tool strip"
 msgid "Ready"
@@ -2368,6 +2406,42 @@ msgstr "Danke! Die Unterstützungsseite öffnet sich im Browser."
 msgid "The applications menu now starts this version of Vintyl."
 msgstr "Das Anwendungsmenü startet jetzt diese Version von Vintyl."
 
+#, python-format
+msgid "The board did not answer \"%s\"."
+msgstr "Das Board hat nicht auf „%s“ geantwortet."
+
+#, python-format
+msgid ""
+"The board has answered nothing for %d s. Is the USB cable still in and "
+"the board switched on?"
+msgstr ""
+"Das Board antwortet seit %d s nicht. Steckt das USB-Kabel noch und ist "
+"das Board eingeschaltet?"
+
+#, python-format
+msgid "The board is in alarm %(code)s: %(text)s. Unlock or home the machine."
+msgstr ""
+"Das Board ist im Alarm %(code)s: %(text)s. Entsperren oder referenzieren "
+"Sie die Maschine."
+
+msgid ""
+"The board is in laser mode ($32=1): a pen on the spindle output (M3) does"
+" not lift between strokes, and on a laser board M3 switches the LASER on."
+" If this is a pen plotter, set $32=0."
+msgstr ""
+"Das Board ist im Lasermodus ($32=1): Ein Stift am Spindelausgang (M3) "
+"hebt sich zwischen den Strichen nicht, und auf einem Laserboard schaltet "
+"M3 den LASER ein. Ist dies ein Stiftplotter, setzen Sie $32=0."
+
+#, python-format
+msgid "The board refused a line (error %(code)s: %(text)s)."
+msgstr "Das Board hat eine Zeile abgelehnt (Fehler %(code)s: %(text)s)."
+
+msgid "The board went into alarm. Unlock or home the machine."
+msgstr ""
+"Das Board ist in den Alarm gegangen. Entsperren oder referenzieren Sie "
+"die Maschine."
+
 msgid "The chosen cutter's port, connection, knife and speed; new cutters"
 msgstr ""
 "Anschluss, Verbindung, Messer und Geschwindigkeit des gewählten Plotters;"
@@ -2504,8 +2578,14 @@ msgstr ""
 "Die Stiftwerte gelten, wenn das Werkzeug der Stift ist; leer: wie im "
 "Fenster."
 
+msgid "The plotter is not connected."
+msgstr "Der Plotter ist nicht verbunden."
+
 msgid "The port speed must be a whole number."
 msgstr "Die Anschlussgeschwindigkeit muss eine ganze Zahl sein."
+
+msgid "The pyserial library is missing (needed for GRBL boards)."
+msgstr "Die Bibliothek pyserial fehlt (nötig für GRBL-Boards)."
 
 msgid "The report is copied."
 msgstr "Der Bericht ist kopiert."
@@ -2893,6 +2973,20 @@ msgstr "Vergrößern"
 msgid "Zoom out"
 msgstr "Verkleinern"
 
+msgid "a $ command only works when the machine is idle"
+msgstr "ein $-Befehl geht nur, wenn die Maschine stillsteht"
+
+msgid "a G-code word needs a letter and a number"
+msgstr "ein G-Code-Wort braucht einen Buchstaben und eine Zahl"
+
+msgid "a limit switch was hit: the position is lost, home again"
+msgstr ""
+"ein Endschalter wurde ausgelöst: die Position ist verloren, erneut "
+"referenzieren"
+
+msgid "a number is not written right"
+msgstr "eine Zahl ist falsch geschrieben"
+
 msgid "across"
 msgstr "quer"
 
@@ -2972,6 +3066,9 @@ msgstr "hoch (25 %)"
 msgid "highest (30%)"
 msgstr "am höchsten (30 %)"
 
+msgid "homing failed: the limit switch was not found"
+msgstr "Referenzfahrt fehlgeschlagen: der Endschalter wurde nicht gefunden"
+
 msgid "in line"
 msgstr "in Linie"
 
@@ -3004,6 +3101,9 @@ msgstr "Mil (1/1000 Zoll)"
 
 msgid "new project"
 msgstr "neues Projekt"
+
+msgid "no feed rate set yet"
+msgstr "noch kein Vorschub (F) gesetzt"
 
 msgid "no limit (roll)"
 msgstr "ohne Grenze (Rolle)"
@@ -3042,6 +3142,11 @@ msgstr "eigen"
 msgid "past the length of %g mm"
 msgstr "über die Länge von %g mm hinaus"
 
+msgid "reset while moving: the position is lost, home again"
+msgstr ""
+"Reset während der Bewegung: die Position ist verloren, erneut "
+"referenzieren"
+
 msgid "round"
 msgstr "abgerundet"
 
@@ -3064,6 +3169,26 @@ msgstr "einige Elemente wurden ausgelassen: %s"
 #, python-format
 msgid "speed %g mm/s"
 msgstr "Geschwindigkeit %g mm/s"
+
+msgid "the jog goes beyond the machine's travel"
+msgstr "der Jog geht über den Verfahrweg der Maschine hinaus"
+
+msgid "the line is too long"
+msgstr "die Zeile ist zu lang"
+
+msgid "the move goes beyond the machine's travel (soft limits)"
+msgstr ""
+"die Bewegung geht über den Verfahrweg der Maschine hinaus (Software-"
+"Endschalter)"
+
+msgid "the move's target is not valid"
+msgstr "das Ziel der Bewegung ist ungültig"
+
+msgid "unknown $ command"
+msgstr "unbekannter $-Befehl"
+
+msgid "unknown or unsupported G-code command"
+msgstr "unbekannter oder nicht unterstützter G-Code-Befehl"
 
 msgid "up and down"
 msgstr "auf und ab"

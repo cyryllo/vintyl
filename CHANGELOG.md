@@ -10,6 +10,11 @@
 - Two built-in profiles to start from: "GRBL plotter, pen on a servo (M3/M5)" and "GRBL / FluidNC plotter,
   pen on the Z axis" (not checked on a machine yet). Save writes a .gcode file; sending to the board comes
   next.
+- Talking to the board over USB (adapted from Kerfly's GRBL laser support): its greeting (GRBL or FluidNC),
+  its settings, the job streamed as fast as the board takes it without overflowing its buffer, the end of a
+  job only when the machine has finished, errors and alarms explained. Stop holds the machine, resets it once
+  it is at rest (the position is kept) and lifts the pen; an error in a line stops it the same way. Laser mode
+  ($32=1) is pointed out for a pen on the spindle output.
 
 **Pictures**
 - A sketch's shading can be a fill pattern (lines, cross-hatch, waves, zigzag, circles, honeycomb, diamonds,

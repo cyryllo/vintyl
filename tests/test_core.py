@@ -337,7 +337,7 @@ def test_unknown_builtin_names_the_ones_there_are():
 # ---- no GUI toolkit in the core ------------------------------------------------------
 
 def test_core_imports_no_gui_toolkit():
-    code = ("import sys, vintyl.core.job, vintyl.core.profile, vintyl.core.protocols; "
+    code = ("import sys, vintyl.core.job, vintyl.core.profile, vintyl.core.protocols, vintyl.core.grbl; "
             "bad = [m for m in sys.modules if m.split('.')[0] in ('PySide6', 'PyQt5', 'PyQt6', 'tkinter')]; "
             "print(bad); sys.exit(1 if bad else 0)")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)

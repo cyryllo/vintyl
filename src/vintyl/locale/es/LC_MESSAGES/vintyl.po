@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:22+0100\n"
+"POT-Creation-Date: 2026-12-10 17:35+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -35,6 +35,10 @@ msgstr ""
 #, python-format
 msgid "%(name)s, filled with %(fill)s"
 msgstr "%(name)s, relleno de %(fill)s"
+
+#, python-format
+msgid "%(problem)s The plotter was stopped at line %(n)d: %(line)s"
+msgstr "%(problem)s El plóter se detuvo en la línea %(n)d: %(line)s"
 
 #, python-format
 msgid "%(w).0f × %(h).0f mm"
@@ -159,6 +163,10 @@ msgstr ""
 #, python-format
 msgid "%s is not there. Is the cutter connected by USB and switched on?"
 msgstr "%s no está. ¿Está el plóter conectado por USB y encendido?"
+
+#, python-format
+msgid "%s is not there. Is the plotter connected by USB and switched on?"
+msgstr "%s no existe. ¿Está el plóter conectado por USB y encendido?"
 
 #, python-format
 msgid "%s was saved by a newer Vintyl; please update Vintyl to open it."
@@ -1053,6 +1061,11 @@ msgstr ""
 "Mano alzada: dibuja con el botón pulsado; si terminas en el inicio, se "
 "cierra"
 
+msgid "G-code is locked during an alarm or a jog: unlock ($X) or home ($H)"
+msgstr ""
+"el G-code está bloqueado durante una alarma o un desplazamiento manual: "
+"desbloquee ($X) o haga homing ($H)"
+
 msgid "Gap"
 msgstr "Separación"
 
@@ -1143,6 +1156,9 @@ msgstr ""
 "Los agujeros y las formas dentro de otras se cortan antes que ellas, para"
 " que ninguna pieza quede suelta con sus agujeros aún sin cortar. "
 "Desactivado: exactamente el orden de la lista."
+
+msgid "Homing is switched off on this board ($22=0)."
+msgstr "El homing está desactivado en esta placa ($22=0)."
 
 msgid "Honeycomb"
 msgstr "Panal"
@@ -1376,6 +1392,14 @@ msgstr "Gris claro"
 msgid "Line"
 msgstr "Línea"
 
+#, python-format
+msgid ""
+"Line %(n)d is too long for GRBL (%(len)d characters, %(max)d at most): "
+"%(line)s"
+msgstr ""
+"La línea %(n)d es demasiado larga para GRBL (%(len)d caracteres, %(max)d "
+"como máximo): %(line)s"
+
 msgid "Line spacing"
 msgstr "Separación de líneas"
 
@@ -1513,6 +1537,14 @@ msgstr "Nuevo material"
 
 msgid "New version"
 msgstr "Nueva versión"
+
+#, python-format
+msgid ""
+"No GRBL or FluidNC board answered on %(port)s. Is the port right and its "
+"speed %(baud)d?"
+msgstr ""
+"Ninguna placa GRBL ni FluidNC respondió en %(port)s. ¿Es el puerto "
+"correcto y su velocidad %(baud)d?"
 
 msgid "No command matches."
 msgstr "Ningún comando coincide."
@@ -1832,6 +1864,10 @@ msgstr "Código QR"
 
 msgid "Quit"
 msgstr "Salir"
+
+#, python-format
+msgid "Reading from %s failed: %s"
+msgstr "Error al leer de %s: %s"
 
 msgctxt "tool strip"
 msgid "Ready"
@@ -2358,6 +2394,40 @@ msgstr "¡Gracias! La página de apoyo se abre en el navegador."
 msgid "The applications menu now starts this version of Vintyl."
 msgstr "El menú de aplicaciones ahora abre esta versión de Vintyl."
 
+#, python-format
+msgid "The board did not answer \"%s\"."
+msgstr "La placa no respondió a «%s»."
+
+#, python-format
+msgid ""
+"The board has answered nothing for %d s. Is the USB cable still in and "
+"the board switched on?"
+msgstr ""
+"La placa no responde desde hace %d s. ¿Sigue conectado el cable USB y "
+"está la placa encendida?"
+
+#, python-format
+msgid "The board is in alarm %(code)s: %(text)s. Unlock or home the machine."
+msgstr ""
+"La placa está en la alarma %(code)s: %(text)s. Desbloquee la máquina o "
+"haga homing."
+
+msgid ""
+"The board is in laser mode ($32=1): a pen on the spindle output (M3) does"
+" not lift between strokes, and on a laser board M3 switches the LASER on."
+" If this is a pen plotter, set $32=0."
+msgstr ""
+"La placa está en modo láser ($32=1): un bolígrafo en la salida del "
+"husillo (M3) no se levanta entre trazos, y en una placa láser M3 ENCIENDE"
+" EL LÁSER. Si es un plóter de bolígrafo, ponga $32=0."
+
+#, python-format
+msgid "The board refused a line (error %(code)s: %(text)s)."
+msgstr "La placa rechazó una línea (error %(code)s: %(text)s)."
+
+msgid "The board went into alarm. Unlock or home the machine."
+msgstr "La placa entró en alarma. Desbloquee la máquina o haga homing."
+
 msgid "The chosen cutter's port, connection, knife and speed; new cutters"
 msgstr "Puerto, conexión, cuchilla y velocidad del plóter elegido; plóteres nuevos"
 
@@ -2489,8 +2559,14 @@ msgstr ""
 "Los valores del rotulador se usan cuando la herramienta es el rotulador; "
 "vacío: como en la ventana."
 
+msgid "The plotter is not connected."
+msgstr "El plóter no está conectado."
+
 msgid "The port speed must be a whole number."
 msgstr "La velocidad del puerto debe ser un número entero."
+
+msgid "The pyserial library is missing (needed for GRBL boards)."
+msgstr "Falta la biblioteca pyserial (necesaria para placas GRBL)."
 
 msgid "The report is copied."
 msgstr "El informe está copiado."
@@ -2873,6 +2949,18 @@ msgstr "Acercar"
 msgid "Zoom out"
 msgstr "Alejar"
 
+msgid "a $ command only works when the machine is idle"
+msgstr "un comando $ solo funciona con la máquina parada"
+
+msgid "a G-code word needs a letter and a number"
+msgstr "una palabra de G-code necesita una letra y un número"
+
+msgid "a limit switch was hit: the position is lost, home again"
+msgstr "se activó un final de carrera: la posición se perdió, haga homing de nuevo"
+
+msgid "a number is not written right"
+msgstr "un número no está bien escrito"
+
 msgid "across"
 msgstr "a lo ancho"
 
@@ -2952,6 +3040,9 @@ msgstr "alta (25%)"
 msgid "highest (30%)"
 msgstr "máxima (30%)"
 
+msgid "homing failed: the limit switch was not found"
+msgstr "el homing falló: no se encontró el final de carrera"
+
 msgid "in line"
 msgstr "alineado"
 
@@ -2984,6 +3075,9 @@ msgstr "milésimas (1/1000 pulgada)"
 
 msgid "new project"
 msgstr "proyecto nuevo"
+
+msgid "no feed rate set yet"
+msgstr "aún no hay velocidad de avance (F)"
 
 msgid "no limit (roll)"
 msgstr "sin límite (rollo)"
@@ -3022,6 +3116,9 @@ msgstr "propio"
 msgid "past the length of %g mm"
 msgstr "más allá del largo de %g mm"
 
+msgid "reset while moving: the position is lost, home again"
+msgstr "reinicio en movimiento: la posición se perdió, haga homing de nuevo"
+
 msgid "round"
 msgstr "redondeadas"
 
@@ -3044,6 +3141,24 @@ msgstr "se omitieron algunas entidades: %s"
 #, python-format
 msgid "speed %g mm/s"
 msgstr "velocidad %g mm/s"
+
+msgid "the jog goes beyond the machine's travel"
+msgstr "el desplazamiento manual sale del recorrido de la máquina"
+
+msgid "the line is too long"
+msgstr "la línea es demasiado larga"
+
+msgid "the move goes beyond the machine's travel (soft limits)"
+msgstr "el movimiento sale del recorrido de la máquina (límites por software)"
+
+msgid "the move's target is not valid"
+msgstr "el destino del movimiento no es válido"
+
+msgid "unknown $ command"
+msgstr "comando $ desconocido"
+
+msgid "unknown or unsupported G-code command"
+msgstr "comando de G-code desconocido o no admitido"
 
 msgid "up and down"
 msgstr "arriba y abajo"

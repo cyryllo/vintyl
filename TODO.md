@@ -29,12 +29,14 @@ pisakiem.
   `tool_down`, `tool_delay_s`, `gcode_start`, `gcode_end`; dwa wbudowane
   profile (serwo M3/M5, oś Z); Start i test noża mówią, że wysyłanie
   będzie później.
-- [ ] **2. Połączenie** (`core/grbl.py` z Kerfly): powitanie Grbl/FluidNC,
+- [x] **2. Połączenie** (`core/grbl.py` z Kerfly): powitanie Grbl/FluidNC,
   `$$`, ostrzeżenie o `$32=1` przy serwie na wyjściu wrzeciona, błędy i
-  alarmy po ludzku, udawana płyta do testów (Kerfly `tests/fakes.py`).
-- [ ] **3. Start i Stop**: liczenie znaków (bufor 127 B), postęp tego, co
-  płyta zrobiła, czekanie na `Idle` przed kolejnym kolorem; Stop: `!`,
-  Ctrl-X, pisak w górę. Usunąć blokadę z kroku 1.
+  alarmy po ludzku, liczenie znaków, koniec zadania przez `G4 P0.01` i
+  `Idle`, Stop (`!`, reset dopiero w `Hold:0`, pisak w górę), błąd w
+  linii zatrzymuje maszynę; udawana płyta `tests/fake_grbl.py`.
+- [ ] **3. Start i Stop w oknie**: wysyłanie przez `core/grbl.py` w wątku,
+  ostrzeżenia płyty (`$32`) przed startem, kolejny kolor po `Idle`.
+  Usunąć blokadę z kroku 1.
 - [ ] **4. Okno ustawień plotera**: sekcja „Pisak / nóż” z wzorami
   (serwo, oś Z, elektromagnes, własne), pola HPGL/DMPL schowane;
   przycisk „Zapisz .hpgl” według języka („.gcode”).
