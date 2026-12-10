@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:35+0100\n"
+"POT-Creation-Date: 2026-12-10 17:41+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -761,6 +761,11 @@ msgid "Do again what was taken back"
 msgstr ""
 
 msgid ""
+"Do not move the paper or the plotter's zero, so the colours fall on each "
+"other."
+msgstr ""
+
+msgid ""
 "Do not move the paper: the origin stays the same, so the colours fall on "
 "each other."
 msgstr ""
@@ -774,6 +779,10 @@ msgid ""
 msgstr ""
 
 msgid "Don't save"
+msgstr ""
+
+#, python-format
+msgid "Done: the plotter has finished the job (%(lines)d lines, %(port)s)."
 msgstr ""
 
 msgid "Dot spacing"
@@ -1499,6 +1508,15 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid "Nothing was sent. %s"
+msgstr ""
+
+msgid ""
+"Nothing was sent: the board is in alarm (as after switching on with "
+"homing, or after a limit switch). Home or unlock the machine first."
+msgstr ""
+
+#, python-format
 msgid "Now: %s"
 msgstr ""
 
@@ -1941,11 +1959,6 @@ msgstr ""
 msgid "Sending failed: %s"
 msgstr ""
 
-msgid ""
-"Sending to GRBL and FluidNC boards is not ready yet. Save the .gcode file"
-" and send it with another program, e.g. Universal G-code Sender."
-msgstr ""
-
 msgid "Sending to the cutter"
 msgstr ""
 
@@ -2138,11 +2151,22 @@ msgid ""
 "with Test or Reset on its panel."
 msgstr ""
 
+msgid "Stop stops the plotter at once and lifts the pen."
+msgstr ""
+
 #, python-format
 msgid ""
 "Stopped after %d bytes; the knife was lifted. The cutter still cuts what "
 "it already has: press Test (pause) or Reset on its panel to stop it at "
 "once."
+msgstr ""
+
+msgid ""
+"Stopped, but the board did not come to rest in time and went into alarm: "
+"the pen may still be down. Home or unlock the machine."
+msgstr ""
+
+msgid "Stopped: the plotter was held and the pen lifted. The position is kept."
 msgstr ""
 
 msgid "Stopping: lifting the knife…"
@@ -2292,6 +2316,9 @@ msgid ""
 " material (the button beside Material) and they show here."
 msgstr ""
 
+msgid "The material is fixed on the bed"
+msgstr ""
+
 msgid "The material is under the pinch rollers"
 msgstr ""
 
@@ -2305,6 +2332,9 @@ msgid "The origin is set (Origin key) where the design should start"
 msgstr ""
 
 msgid "The origin is set (Origin key) where the drawing should start"
+msgstr ""
+
+msgid "The paper is fixed on the bed"
 msgstr ""
 
 msgid "The paper is under the pinch rollers"
@@ -2330,6 +2360,11 @@ msgid ""
 msgstr ""
 
 msgid "The plotter is not connected."
+msgstr ""
+
+msgid ""
+"The plotter's zero (its work origin) is at the corner of the paper where "
+"the drawing should start"
 msgstr ""
 
 msgid "The port speed must be a whole number."
@@ -2407,6 +2442,11 @@ msgid ""
 msgstr ""
 
 msgid "To stop the cutter at once: Test (pause) or Reset on its panel."
+msgstr ""
+
+msgid ""
+"Too shallow: lower the knife further (the plotter's settings). Marks in "
+"the backing: not so far"
 msgstr ""
 
 msgid "Too shallow: more force on the cutter's panel. Marks in the backing: less"

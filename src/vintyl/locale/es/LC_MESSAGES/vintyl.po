@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:35+0100\n"
+"POT-Creation-Date: 2026-12-10 17:41+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -817,6 +817,11 @@ msgid "Do again what was taken back"
 msgstr "Volver a hacer lo deshecho"
 
 msgid ""
+"Do not move the paper or the plotter's zero, so the colours fall on each "
+"other."
+msgstr "No mueva el papel ni el cero del plóter, para que los colores coincidan."
+
+msgid ""
 "Do not move the paper: the origin stays the same, so the colours fall on "
 "each other."
 msgstr ""
@@ -835,6 +840,10 @@ msgstr ""
 
 msgid "Don't save"
 msgstr "No guardar"
+
+#, python-format
+msgid "Done: the plotter has finished the job (%(lines)d lines, %(port)s)."
+msgstr "Listo: el plóter ha terminado el trabajo (%(lines)d líneas, %(port)s)."
 
 msgid "Dot spacing"
 msgstr "Separación de puntos"
@@ -1627,6 +1636,18 @@ msgstr ""
 "umbral más alto o invierte)."
 
 #, python-format
+msgid "Nothing was sent. %s"
+msgstr "No se envió nada. %s"
+
+msgid ""
+"Nothing was sent: the board is in alarm (as after switching on with "
+"homing, or after a limit switch). Home or unlock the machine first."
+msgstr ""
+"No se envió nada: la placa está en alarma (como tras encenderla con "
+"homing, o tras un final de carrera). Primero haga homing o desbloquee la "
+"máquina."
+
+#, python-format
 msgid "Now: %s"
 msgstr "Ahora: %s"
 
@@ -2103,13 +2124,6 @@ msgstr "Envío"
 msgid "Sending failed: %s"
 msgstr "Falló el envío: %s"
 
-msgid ""
-"Sending to GRBL and FluidNC boards is not ready yet. Save the .gcode file"
-" and send it with another program, e.g. Universal G-code Sender."
-msgstr ""
-"El envío a placas GRBL y FluidNC aún no está listo. Guarde el archivo "
-".gcode y envíelo con otro programa, p. ej. Universal G-code Sender."
-
 msgid "Sending to the cutter"
 msgstr "Enviando al plóter"
 
@@ -2330,6 +2344,9 @@ msgstr ""
 "Detener el envío y subir la cuchilla. Lo que el plóter ya tiene se "
 "detiene con Test o Reset en su panel."
 
+msgid "Stop stops the plotter at once and lifts the pen."
+msgstr "Detener para el plóter al instante y levanta el bolígrafo."
+
 #, python-format
 msgid ""
 "Stopped after %d bytes; the knife was lifted. The cutter still cuts what "
@@ -2339,6 +2356,18 @@ msgstr ""
 "Detenido tras %d bytes; se subió la cuchilla. El plóter sigue cortando lo"
 " que ya tiene: pulsa Test (pausa) o Reset en su panel para detenerlo "
 "enseguida."
+
+msgid ""
+"Stopped, but the board did not come to rest in time and went into alarm: "
+"the pen may still be down. Home or unlock the machine."
+msgstr ""
+"Detenido, pero la placa no se paró a tiempo y entró en alarma: el "
+"bolígrafo puede seguir bajado. Haga homing o desbloquee la máquina."
+
+msgid "Stopped: the plotter was held and the pen lifted. The position is kept."
+msgstr ""
+"Detenido: el plóter se paró y el bolígrafo se levantó. La posición se "
+"conserva."
 
 msgid "Stopping: lifting the knife…"
 msgstr "Deteniendo: subiendo la cuchilla…"
@@ -2513,6 +2542,9 @@ msgstr ""
 "El material aún no tiene fuerza ni velocidad para este plóter. Escríbelas"
 " en el material (el botón junto a Material) y aparecerán aquí."
 
+msgid "The material is fixed on the bed"
+msgstr "El material está fijado en la mesa"
+
 msgid "The material is under the pinch rollers"
 msgstr "El material está bajo los rodillos de presión"
 
@@ -2527,6 +2559,9 @@ msgstr "El origen está fijado (tecla Origin) donde debe empezar el diseño"
 
 msgid "The origin is set (Origin key) where the drawing should start"
 msgstr "El origen está fijado (tecla Origin) donde debe empezar el dibujo"
+
+msgid "The paper is fixed on the bed"
+msgstr "El papel está fijado en la mesa"
 
 msgid "The paper is under the pinch rollers"
 msgstr "El papel está bajo los rodillos de presión"
@@ -2561,6 +2596,13 @@ msgstr ""
 
 msgid "The plotter is not connected."
 msgstr "El plóter no está conectado."
+
+msgid ""
+"The plotter's zero (its work origin) is at the corner of the paper where "
+"the drawing should start"
+msgstr ""
+"El cero del plóter (su origen de trabajo) está en la esquina del papel "
+"donde debe empezar el dibujo"
 
 msgid "The port speed must be a whole number."
 msgstr "La velocidad del puerto debe ser un número entero."
@@ -2650,6 +2692,13 @@ msgstr ""
 
 msgid "To stop the cutter at once: Test (pause) or Reset on its panel."
 msgstr "Para detener el plóter enseguida: Test (pausa) o Reset en su panel."
+
+msgid ""
+"Too shallow: lower the knife further (the plotter's settings). Marks in "
+"the backing: not so far"
+msgstr ""
+"Demasiado superficial: baje más la cuchilla (ajustes del plóter). Marcas "
+"en el soporte: no tanto"
 
 msgid "Too shallow: more force on the cutter's panel. Marks in the backing: less"
 msgstr ""
@@ -3209,4 +3258,16 @@ msgstr "← Y a lo ancho, mm"
 
 #~ msgid "Project"
 #~ msgstr "Proyecto"
+
+#~ msgid ""
+#~ "Sending to GRBL and FluidNC boards "
+#~ "is not ready yet. Save the .gcode"
+#~ " file and send it with another "
+#~ "program, e.g. Universal G-code Sender."
+#~ msgstr ""
+#~ "El envío a placas GRBL y FluidNC"
+#~ " aún no está listo. Guarde el "
+#~ "archivo .gcode y envíelo con otro "
+#~ "programa, p. ej. Universal G-code "
+#~ "Sender."
 

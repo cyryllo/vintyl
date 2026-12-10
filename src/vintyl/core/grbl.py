@@ -110,7 +110,12 @@ class Grbl:
         self.settings = {}            # "$32": "0", ... (what the board says to $$)
         self.state = ""               # "Idle", "Alarm", "Hold:0", ...
         self.log = []                 # the last lines both ways, for the diagnostic report
+        self.lifted = None            # after a halt: was the pen lifted
         self._buffer = b""
+
+    def use_profile(self, profile):
+        """Lift the pen after a stop with this profile's tool_up."""
+        self.tool_up = [_clean(l) for l in profile.tool_up.splitlines() if _clean(l)]
 
     # ---- the connection ---------------------------------------------------------------
     @property
@@ -124,6 +129,8 @@ class Grbl:
     def connect(self):
         """Open the port, wait for the board's greeting, read its settings and its state."""
         self.close()
+        if not self.port:
+            raise GrblError(_("No port is set. Choose the cutter's port in the panel."))
         self.ser = self.opener(self.port, self.baud)
         self._buffer = b""
         try:
@@ -351,7 +358,11 @@ class Grbl:
         """Stop now: feed hold, at rest a soft reset (the buffers emptied, the
         position kept), then the pen up. Returns True when the pen was lifted;
         False when the board is in alarm (moving at the reset) or did not
-        answer: the pen may still be down."""
+        answer: the pen may still be down. Kept in self.lifted."""
+        self.lifted = self._halt()
+        return self.lifted
+
+    def _halt(self):
         self._write(b"!")
         end = self.clock() + STALL_S
         while self.clock() < end:

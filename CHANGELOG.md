@@ -8,8 +8,13 @@
   (a servo on the spindle output: M5 / M3 S…; the Z axis: G0 Z5 / G1 Z0 F…; a solenoid), each followed by a
   pause (G4) for the servo. Commands at the start and at the end of a job may be added.
 - Two built-in profiles to start from: "GRBL plotter, pen on a servo (M3/M5)" and "GRBL / FluidNC plotter,
-  pen on the Z axis" (not checked on a machine yet). Save writes a .gcode file; sending to the board comes
-  next.
+  pen on the Z axis" (not checked on a machine yet). Save writes a .gcode file.
+- Start draws on the board, and the progress is what the board has taken in; a design of several colours
+  waits until the plotter has really finished one before asking for the next pen. The board stays connected
+  from one job to the next (opening its port again restarts an Arduino board, which forgets where its head
+  is). Nothing is sent while the board is in alarm, or in laser mode with a pen on the spindle output. The
+  check list for a plotter on a bed: the paper fixed on the bed, the plotter's zero at its corner, Stop stops
+  it at once.
 - Talking to the board over USB (adapted from Kerfly's GRBL laser support): its greeting (GRBL or FluidNC),
   its settings, the job streamed as fast as the board takes it without overflowing its buffer, the end of a
   job only when the machine has finished, errors and alarms explained. Stop holds the machine, resets it once

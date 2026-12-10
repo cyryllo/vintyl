@@ -34,9 +34,11 @@ pisakiem.
   alarmy po ludzku, liczenie znaków, koniec zadania przez `G4 P0.01` i
   `Idle`, Stop (`!`, reset dopiero w `Hold:0`, pisak w górę), błąd w
   linii zatrzymuje maszynę; udawana płyta `tests/fake_grbl.py`.
-- [ ] **3. Start i Stop w oknie**: wysyłanie przez `core/grbl.py` w wątku,
-  ostrzeżenia płyty (`$32`) przed startem, kolejny kolor po `Idle`.
-  Usunąć blokadę z kroku 1.
+- [x] **3. Start i Stop w oknie**: wysyłanie przez `core/grbl.py` w wątku
+  (`GrblSendWorker`), połączenie trzymane między zadaniami (ponowne
+  otwarcie portu restartuje Arduino), ostrzeżenia płyty (`$32`) i alarm
+  blokują start, kolejny kolor po `Idle`, lista „sprawdź” w wersji dla
+  stołu. Blokada z kroku 1 usunięta.
 - [ ] **4. Okno ustawień plotera**: sekcja „Pisak / nóż” z wzorami
   (serwo, oś Z, elektromagnes, własne), pola HPGL/DMPL schowane;
   przycisk „Zapisz .hpgl” według języka („.gcode”).

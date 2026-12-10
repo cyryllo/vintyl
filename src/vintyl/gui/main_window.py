@@ -1825,6 +1825,7 @@ class MainWindow(QMainWindow):
         if entry is None:
             return
         self.profile = entry["profile"]
+        self._close_board(keep_for=self.profile)
         self.settings.setValue("cutter/profile", pid)
         # the tool last used in this cutter (a pen stays a pen until changed)
         self._loading_tool = True
@@ -4274,20 +4275,9 @@ class MainWindow(QMainWindow):
         return paths[0]
 
     # ---- sending ---------------------------------------------------------------------------
-    def _gcode_not_yet(self, title):
-        """G-code boards (GRBL, FluidNC) cannot be sent to yet: say so and
-        return True. Their file can be saved and sent with another program."""
-        if self.profile.language != "gcode":
-            return False
-        widgets.warn(self, title, _("Sending to GRBL and FluidNC boards is not ready yet. Save the .gcode file "
-                                    "and send it with another program, e.g. Universal G-code Sender."))
-        return True
-
     def start(self):
         """Start: cut the design, after a check list. (Saving the cutter file
         without cutting is the Save button.)"""
-        if self._gcode_not_yet(_("Start")):
-            return None
         try:
             jobs = self.layer_jobs()
         except (JobError, ProfileError) as e:
@@ -4311,7 +4301,7 @@ class MainWindow(QMainWindow):
         if not start_dialogs.confirm_start(self, p.name, p.port, self.is_pen(), self._material_name(),
                                            self.material_values(), not self.profile.send_speed_force,
                                            self.mirror_job.isChecked(), note, details=self.cut_details(),
-                                           colours=colours):
+                                           colours=colours, bed=p.language == "gcode"):
             return None
         if jobs[0][0] is None:
             return self._send(jobs[0][1], p, "the design")
@@ -4333,7 +4323,7 @@ class MainWindow(QMainWindow):
             if self.is_pen():
                 width = MaterialView._mm(layer.pen_width_mm or self.pen_width.value()) + " mm"
             answer = start_dialogs.confirm_colour(self, self._colour_index, self._colour_total, layer.name,
-                                                  layer.color, self.is_pen(), width)
+                                                  layer.color, self.is_pen(), width, bed=p.language == "gcode")
             if answer is None:
                 self._colour_queue = []
                 self.statusBar().showMessage(_("Finished: the other colours are not drawn."), 10000)
@@ -4349,7 +4339,11 @@ class MainWindow(QMainWindow):
         from vintyl.core import diag
         diag.log.info("Start (%s): %s on %s (%s, %s), %d bytes, %.2f m to %s", what, p.name, p.port, p.connection,
                       p.language, len(job.text), job.cut_mm / 1000.0, "draw" if self.is_pen() else "cut")
-        self.worker = SendWorker(job.text, p, p.port, encoder_for(p).units_per_mm, self)
+        if p.language == "gcode":
+            from vintyl.gui.sender import GrblSendWorker
+            self.worker = GrblSendWorker(job.text, p, self._board(p), self)
+        else:
+            self.worker = SendWorker(job.text, p, p.port, encoder_for(p).units_per_mm, self)
         self.worker.progress.connect(self._send_progress)
         self.worker.finished_send.connect(self._send_finished)
         self._set_sending(True)
@@ -4357,6 +4351,30 @@ class MainWindow(QMainWindow):
         self.progress.setValue(0)
         self.worker.start()
         return self.worker
+
+    def _board(self, p):
+        """The GRBL / FluidNC board of this profile. It stays connected from
+        one job to the next (the colours of a design, the knife test): opening
+        its port again restarts an Arduino board, which then forgets where its
+        head is (and with homing on, starts in alarm)."""
+        from vintyl.core import grbl
+        self._close_board(keep_for=p)
+        if getattr(self, "board", None) is None:
+            self.board = grbl.Grbl(p.port, p.baud)
+        return self.board
+
+    def _close_board(self, keep_for=None):
+        """Let go of the board's port, unless keep_for is a G-code profile on
+        the same port and speed. Never while a job is being sent to it."""
+        b = getattr(self, "board", None)
+        w = getattr(self, "worker", None)
+        if b is None or (w is not None and w.isRunning()):
+            return
+        if keep_for is not None and keep_for.language == "gcode" and (b.port, b.baud) == (keep_for.port,
+                                                                                          keep_for.baud):
+            return
+        b.close()
+        self.board = None
 
     def stop(self):
         w = getattr(self, "worker", None)
@@ -4594,8 +4612,6 @@ class MainWindow(QMainWindow):
     def knife_test(self, material=None):
         """Cut the knife test (after a check list): the triangle must peel off
         cleanly and the backing must stay whole. Returns the sending (or None)."""
-        if self._gcode_not_yet(_("Knife test")):
-            return None
         try:
             job = self.knife_test_job(material)
         except (JobError, ProfileError) as e:
@@ -4607,7 +4623,8 @@ class MainWindow(QMainWindow):
         if not start_dialogs.confirm_knife_test(self, p.name, self.KNIFE_TEST_MM,
                                                 weeding.knife_test(self.KNIFE_TEST_MM),
                                                 self.material_values(material),
-                                                details=self.cut_details(material, pen=False)):
+                                                details=self.cut_details(material, pen=False),
+                                                bed=p.language == "gcode"):
             return None
         return self._send(job, p, "knife test")
 
@@ -4644,6 +4661,7 @@ class MainWindow(QMainWindow):
         if w is not None and w.isRunning():
             w.request_stop()
             w.wait(15000)
+        self._close_board()
         # a thread still asking GitHub must not be torn down running (a crash at the end)
         check = getattr(self, "_update_check", None)
         if check is not None and check.isRunning():

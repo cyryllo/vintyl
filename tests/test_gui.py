@@ -321,14 +321,81 @@ def test_start_cuts_exactly_the_job(win, svg_file, tmp_path, messages):
     assert messages == []
 
 
-def test_gcode_boards_are_not_sent_to_yet_but_their_file_is_saved(win, svg_file, tmp_path, messages):
+def _plotter(win, svg_file, monkeypatch, **fake):
+    """The window set up to draw on the built-in GRBL plotter, a stand-in board on its port."""
+    import sys
+    sys.path.insert(0, os.path.dirname(__file__))
+    from fake_grbl import FakeGrbl
+    from vintyl.core import grbl
+    board = FakeGrbl(**fake)
+    opened = []
+    monkeypatch.setattr(grbl, "open_serial", lambda port, baud: opened.append((port, baud)) or board)
     win.profile_box.setCurrentIndex(win.profile_names.index("grbl-servo"))
     win.import_svg(svg_file)
-    assert win.start() is None and win.knife_test() is None
-    assert len(messages) == 2 and "Universal G-code Sender" in messages[0]
-    path = win.save_cutter_file(str(tmp_path / "out.gcode"))
-    assert (tmp_path / "out.gcode").read_text() == win.build().text
-    assert path.endswith(".gcode") and "G1 X" in win.build().text
+    return board, opened
+
+
+def _finish(w):
+    assert w is not None and w.wait(10000)
+    QApplication.processEvents()
+
+
+def test_start_draws_on_a_grbl_board(win, svg_file, tmp_path, monkeypatch, messages):
+    board, opened = _plotter(win, svg_file, monkeypatch, busy_reads=5)
+    expected = win.build().text
+    w = win.start()
+    assert win.btn_stop.isEnabled()
+    _finish(w)
+    assert opened == [("/dev/ttyUSB0", 115200)]
+    assert board.lines[0] == "$$" and board.lines[1:-1] == [l for l in expected.splitlines() if l]
+    assert not board.overflow and board.state == "Idle"
+    assert messages == [] and "the plotter has finished" in win.statusBar().currentMessage()
+    assert win.btn_start.isEnabled() and win.progress.value() == win.progress.maximum()
+    # Save still writes the G-code file
+    win.save_cutter_file(str(tmp_path / "out.gcode"))
+    assert (tmp_path / "out.gcode").read_text() == expected
+
+
+def test_the_board_stays_connected_from_one_job_to_the_next(win, svg_file, monkeypatch, messages):
+    """Opening the port again would restart an Arduino board: it would forget where its head is."""
+    board, opened = _plotter(win, svg_file, monkeypatch)
+    _finish(win.start())
+    _finish(win.knife_test())
+    assert len(opened) == 1 and board.lines.count("$$") == 1 and messages == []
+    # another machine: the port is let go
+    win.profile_box.setCurrentIndex(win.profile_names.index("vevor-ki-375a"))
+    assert board.closed and win.board is None
+
+
+def test_laser_mode_stops_a_pen_on_the_spindle_output_before_anything_is_sent(win, svg_file, monkeypatch,
+                                                                              messages):
+    board, opened = _plotter(win, svg_file, monkeypatch, settings={"$32": "1"})
+    _finish(win.start())
+    assert board.lines == ["$$"] and "Nothing was sent" in messages[0] and "$32=0" in messages[0]
+
+
+def test_an_alarm_at_the_start_sends_nothing(win, svg_file, monkeypatch, messages):
+    board, opened = _plotter(win, svg_file, monkeypatch, state="Alarm")
+    _finish(win.start())
+    assert board.lines == ["$$"] and "in alarm" in messages[0]
+
+
+def test_stop_on_a_grbl_board_lifts_the_pen(win, svg_file, monkeypatch, messages):
+    board, opened = _plotter(win, svg_file, monkeypatch, busy_reads=10 ** 6)
+    w = win.start()
+    w.request_stop()
+    _finish(w)
+    assert "!" in board.realtime and board.lines[-1] == "M5" and board.state == "Idle"
+    assert "pen lifted" in messages[0]
+
+
+def test_the_check_list_of_a_plotter_on_a_bed(win):
+    from PySide6.QtWidgets import QLabel
+    dlg = REAL_START_DIALOGS[0](win, "GRBL", "/dev/ttyUSB0", True, "Paper", None, False, False, "", show=False,
+                                bed=True)
+    texts = " ".join(l.text() for l in dlg.findChildren(QLabel))
+    assert "fixed on the bed" in texts and "plotter's zero" in texts and "Stop stops the plotter" in texts
+    assert "pinch rollers" not in texts and "Origin key" not in texts
 
 
 def test_stop_lifts_and_says_how_to_stop_the_cutter(win, svg_file, tmp_path, messages):
@@ -2656,7 +2723,7 @@ def test_start_draws_colour_after_colour_with_a_pause(win, monkeypatch, messages
     asked, sent = [], []
     answers = ["go", "skip", "go", None]
 
-    def colour(parent, index, total, name, color, pen, width, show=True):
+    def colour(parent, index, total, name, color, pen, width, show=True, bed=False):
         asked.append((index, total, name, pen))
         return answers[len(asked) - 1]
     monkeypatch.setattr(start_dialogs, "confirm_colour", colour)

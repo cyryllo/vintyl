@@ -107,12 +107,22 @@ def _footer(dlg, outer, go_text, go_icon):
     dlg.resize(dlg.minimumWidth(), outer.totalHeightForWidth(dlg.minimumWidth()))
 
 
+def _stop_hint(bed):
+    """How to stop: a cutter keeps the job in its memory (its panel stops
+    it); a plotter on a GRBL / FluidNC board stops with Stop."""
+    if bed:
+        return _("Stop stops the plotter at once and lifts the pen.")
+    return _("To stop the cutter at once: Test (pause) or Reset on its panel.")
+
+
 def confirm_start(parent, cutter, port, pen, material_name, values, panel_only, mirror, note, show=True,
-                  details=(), colours=""):
+                  details=(), colours="", bed=False):
     """The check list before Start. values: (title, force text, speed text)
     or None; details: [(heading, [(label, value)])] of the knife or the pen,
     under them (see _values_card);
     panel_only: the cutter takes force and speed from its panel;
+    bed: a plotter on a GRBL / FluidNC board (the paper on its bed, its
+    zero instead of the Origin key, no panel);
     True = go on. show=False returns the dialog, not run (for tests)."""
     dlg, outer, body = _dialog(parent, _("Draw now?") if pen else _("Cut now?"))
     # what is going to happen: which cutter, which tool, which material
@@ -131,7 +141,13 @@ def confirm_start(parent, cutter, port, pen, material_name, values, panel_only, 
         line.setWordWrap(True)
         body.addWidget(line)
     card = widgets.Card(_("Check before you go on"))
-    if pen:
+    zero = _("The plotter's zero (its work origin) is at the corner of the paper where the drawing should start")
+    if bed and pen:
+        items = [_("The pen (not the knife) is in the holder, its tip just above the paper"),
+                 _("The paper is fixed on the bed"), zero]
+    elif bed:
+        items = [_("The knife is in the holder"), _("The material is fixed on the bed"), zero]
+    elif pen:
         items = [_("The pen (not the knife) is in the holder, its tip just above the paper"),
                  _("The force on the cutter's panel is low, for a pen"),
                  _("The paper is under the pinch rollers"),
@@ -140,7 +156,7 @@ def confirm_start(parent, cutter, port, pen, material_name, values, panel_only, 
         items = [_("The knife is in the holder"),
                  _("The material is under the pinch rollers"),
                  _("The origin is set (Origin key) where the design should start")]
-    if values is None and panel_only:
+    if values is None and panel_only and not bed:
         items.append(_("Speed and force are set on the cutter's panel"))
     _checks(card, items)
     body.addWidget(card)
@@ -162,7 +178,7 @@ def confirm_start(parent, cutter, port, pen, material_name, values, panel_only, 
         n.setObjectName("muted")
         n.setWordWrap(True)
         body.addWidget(n)
-    hint = QLabel(_("To stop the cutter at once: Test (pause) or Reset on its panel."))
+    hint = QLabel(_stop_hint(bed))
     hint.setObjectName("muted")
     hint.setWordWrap(True)
     body.addWidget(hint)
@@ -173,9 +189,11 @@ def confirm_start(parent, cutter, port, pen, material_name, values, panel_only, 
     return dlg.exec() == QDialog.Accepted
 
 
-def confirm_knife_test(parent, cutter, size_mm, test_paths, values=None, show=True, details=()):
+def confirm_knife_test(parent, cutter, size_mm, test_paths, values=None, show=True, details=(), bed=False):
     """The knife test: its picture, the question, what to look at after
-    cutting. values as in confirm_start (or None). True = cut it."""
+    cutting. values as in confirm_start (or None); bed: a plotter on a GRBL /
+    FluidNC board (the knife's depth is its lowering, not a force). True =
+    cut it."""
     from vintyl.gui.canvas import shape_icon
     dlg, outer, body = _dialog(parent, _("Knife test"))
     top = QHBoxLayout()
@@ -193,6 +211,8 @@ def confirm_knife_test(parent, cutter, size_mm, test_paths, values=None, show=Tr
     _details(body, details)
     card = widgets.Card(_("After cutting"))
     _checks(card, [_("Peel the triangle off: it should come away cleanly, and the backing must not be cut through"),
+                   _("Too shallow: lower the knife further (the plotter's settings). Marks in the backing: "
+                     "not so far") if bed else
                    _("Too shallow: more force on the cutter's panel. Marks in the backing: less"),
                    _("Move the origin on, so the design is not cut over the test")])
     body.addWidget(card)
@@ -202,7 +222,7 @@ def confirm_knife_test(parent, cutter, size_mm, test_paths, values=None, show=Tr
     return dlg.exec() == QDialog.Accepted
 
 
-def confirm_colour(parent, index, total, name, color, pen, pen_width_text="", show=True):
+def confirm_colour(parent, index, total, name, color, pen, pen_width_text="", show=True, bed=False):
     """Before each colour of a design of several (0.9): "Colour 2 of 3:
     Pink", what to put in (the pen, or the vinyl of that colour), and that
     the origin stays. Returns "go", "skip" (this colour left out) or None
@@ -223,11 +243,13 @@ def confirm_colour(parent, index, total, name, color, pen, pen_width_text="", sh
         what = _("Put in the vinyl: <b>%s</b>.") % name
         keep = _("Set the origin (Origin key) at the same place as for the first colour, so the colours "
                  "fall on each other.")
+    if bed:
+        keep = _("Do not move the paper or the plotter's zero, so the colours fall on each other.")
     text = QLabel("%s<br><br>%s" % (what, keep))
     text.setWordWrap(True)
     top.addWidget(text, 1)
     body.addLayout(top)
-    hint = QLabel(_("To stop the cutter at once: Test (pause) or Reset on its panel."))
+    hint = QLabel(_stop_hint(bed))
     hint.setObjectName("muted")
     hint.setWordWrap(True)
     body.addWidget(hint)
