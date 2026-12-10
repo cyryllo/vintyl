@@ -15,6 +15,12 @@
   is). Nothing is sent while the board is in alarm, or in laser mode with a pen on the spindle output. The
   check list for a plotter on a bed: the paper fixed on the bed, the plotter's zero at its corner, Stop stops
   it at once.
+- The cutter settings of a G-code plotter: a "Pen and knife (G-code)" card with the ways of lifting the pen
+  to choose from (a servo on the spindle output, the Z axis, a servo or solenoid on FluidNC's Z axis, a
+  solenoid on the coolant output) or commands of one's own, the pause after each, and the commands at the
+  start and at the end; the fields only cutters have are hidden. Made G-code, a profile gets a serial port at
+  115200 and the Z axis (not the servo: on a laser board M3 fires the laser).
+- The Save button names the machine's file: Save .hpgl, Save .dmpl or Save .gcode.
 - Talking to the board over USB (adapted from Kerfly's GRBL laser support): its greeting (GRBL or FluidNC),
   its settings, the job streamed as fast as the board takes it without overflowing its buffer, the end of a
   job only when the machine has finished, errors and alarms explained. Stop holds the machine, resets it once

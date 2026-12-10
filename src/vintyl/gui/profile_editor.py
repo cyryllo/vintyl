@@ -15,12 +15,12 @@ import dataclasses
 from PySide6.QtCore import Qt
 from PySide6.QtCore import QRectF, QSize
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-                               QSpinBox, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit,
+                               QPushButton, QSpinBox, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget)
 
 from vintyl.core import profile as profiles
 from vintyl.core import transport
-from vintyl.gui import _, icons
+from vintyl.gui import N_, _, icons
 from vintyl.gui import theme
 from vintyl.gui import widgets
 
@@ -32,6 +32,33 @@ def _dspin(maximum, decimals=2, suffix=" mm", minimum=0.0, step=None):
     w.setSuffix(suffix)
     if step:
         w.setSingleStep(step)
+    return w
+
+
+# How a G-code plotter lifts its pen (or knife): (id, label, tool_up, tool_down, tool_delay_s).
+# Choosing one fills the commands; the angles and heights are starts, to be checked on the machine.
+LIFTS = (
+    ("servo", N_("a servo on the spindle output (M3 / M5)"), "M5", "M3 S90", 0.2),
+    ("z", N_("the Z axis, a stepper"), "G0 Z5", "G1 Z0 F1000", 0.0),
+    ("z-servo", N_("a servo or a solenoid on the Z axis (FluidNC)"), "G0 Z5", "G0 Z0", 0.2),
+    ("coolant", N_("a solenoid on the coolant output (M8 / M9)"), "M9", "M8", 0.1),
+)
+
+
+def lift_of(up, down):
+    """The id of the LIFTS entry with these commands, else "own"."""
+    for lid, _label, u, d, _delay in LIFTS:
+        if (up.strip(), down.strip()) == (u, d):
+            return lid
+    return "own"
+
+
+def _gcode_box(lines):
+    """A small box for G-code commands, one per line."""
+    w = QPlainTextEdit()
+    w.setTabChangesFocus(True)
+    w.setLineWrapMode(QPlainTextEdit.NoWrap)
+    w.setFixedHeight(w.fontMetrics().lineSpacing() * lines + 14)
     return w
 
 
@@ -183,7 +210,7 @@ class ProfileEditor(QDialog):
         for code, label in (("none", _("none")), ("rtscts", _("hardware (RTS/CTS)")),
                             ("xonxoff", _("software (XON/XOFF)"))):
             self.flow.addItem(label, code)
-        card.add_row(_("Connects as"), self.connection)
+        self.connection_row = card.add_row(_("Connects as"), self.connection)
         card.add_row(_("Port"), port_row)
         card.add_row(None, self.port_note)
         self.baud_row = card.add_row(_("Port speed (baud)"), self.baud)
@@ -209,7 +236,34 @@ class ProfileEditor(QDialog):
                                        "of the material's values before Start."))
         self.speed_row = card.add_row(_("Speed"), self.speed)
         self.force_row = card.add_row(_("Force"), self.force)
-        card.add_row(_("Sending"), self.pacing)
+        self.pacing_row = card.add_row(_("Sending"), self.pacing)
+        left.addWidget(card)
+
+        # a GRBL / FluidNC plotter: how its pen goes up and down, and its own commands
+        card = widgets.Card(_("Pen and knife (G-code)"))
+        self.lift = QComboBox()
+        for lid, label, _u, _d, _delay in LIFTS:
+            self.lift.addItem(_(label), lid)
+        self.lift.addItem(_("own commands"), "own")
+        self.lift.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.lift.setMinimumContentsLength(10)
+        self.tool_up = _gcode_box(2)
+        self.tool_down = _gcode_box(2)
+        self.tool_delay = _dspin(10.0, 2, " s", step=0.05)
+        self.tool_delay.setToolTip(_("A pause after each lift and lowering: a servo needs a moment to get there"))
+        self.gcode_start = _gcode_box(2)
+        self.gcode_start.setToolTip(_("Sent before the job, e.g. $H (home) or G10 L20 P1 X0 Y0 (zero here)"))
+        self.gcode_end = _gcode_box(2)
+        self.gcode_end.setToolTip(_("Sent after the job, when the head is back at zero"))
+        card.add_row(_("Lifted by"), self.lift)
+        card.add_row(_("Up"), self.tool_up)
+        card.add_row(_("Down"), self.tool_down)
+        card.add_row(_("Pause after"), self.tool_delay)
+        card.add_row(_("At the start"), self.gcode_start)
+        card.add_row(_("At the end"), self.gcode_end)
+        card.add_hint(_("One command a line. The angle (S) or the height (Z) differs from machine to machine: "
+                        "check them. On a laser board M3 switches the LASER on."))
+        self.gcode_card = card
         left.addWidget(card)
         left.addStretch(1)
 
@@ -228,7 +282,7 @@ class ProfileEditor(QDialog):
         self.inv_y = widgets.Switch(_("Y the other way"))
         card.add_row(_("Language"), self.language)
         self.dmpl_row = card.add_row(_("DMPL mode"), self.dmpl_mode)
-        card.add_row(_("Units per mm"), self.units)
+        self.units_row = card.add_row(_("Units per mm"), self.units)
         axes = QLabel(_("Axes"))
         axes.setObjectName("muted")
         card.add_row(None, axes)
@@ -251,6 +305,7 @@ class ProfileEditor(QDialog):
         card.add_row(_("Corner from"), self.corner)
         card.add_hint(_("This cutter's own values. A material can have its own offset and overcut."))
         right.addWidget(card)
+
         right.addStretch(1)
 
         # -- the footer: restore (or delete) on the left; cancel and save on the right
@@ -266,6 +321,10 @@ class ProfileEditor(QDialog):
 
         for w in (self.connection, self.language):
             w.currentIndexChanged.connect(self._update)
+        self.language.currentIndexChanged.connect(self._language_chosen)
+        self.lift.currentIndexChanged.connect(self._lift_chosen)
+        for box in (self.tool_up, self.tool_down):
+            box.textChanged.connect(self._lift_typed)
         self.send_sf.toggled.connect(self._update)
         self.port.currentTextChanged.connect(self._update)
         self._load(entry)
@@ -276,6 +335,7 @@ class ProfileEditor(QDialog):
         """Fill the fields from a cutter's profile."""
         self.entry = entry
         p = entry["profile"]
+        self._loading = True                    # the fields follow the profile, nothing is filled in for it
         self.note.setText(_("Built-in profile: your changes are kept as your own copy; "
                             "\"Restore factory settings\" brings back the original.") if entry["builtin"]
                           else _("Your own cutter profile."))
@@ -299,6 +359,13 @@ class ProfileEditor(QDialog):
         self.speed.setValue((p.speed_cm_s or 0.0) * 10.0)
         self.force.setValue(int(p.force_g or 0))
         self.pacing.setCurrentIndex(max(0, self.pacing.findData(p.pacing)))
+        self.tool_up.setPlainText(p.tool_up)
+        self.tool_down.setPlainText(p.tool_down)
+        self.tool_delay.setValue(p.tool_delay_s)
+        self.gcode_start.setPlainText(p.gcode_start)
+        self.gcode_end.setPlainText(p.gcode_end)
+        self.lift.setCurrentIndex(self.lift.findData(lift_of(p.tool_up, p.tool_down)))
+        self._loading = False
         if entry["builtin"]:
             self.btn_reset.setText(_("Restore factory settings"))
             self.btn_reset.setEnabled(entry["changed"])
@@ -352,13 +419,54 @@ class ProfileEditor(QDialog):
         if hasattr(self, "port_note"):
             self._update()
 
+    def _language_chosen(self, *_a):
+        """G-code chosen by hand: the way such a board connects (a serial
+        port at 115200, the speed sent), and the Z axis to lift the pen when
+        nothing says how yet (the servo's M3 would fire a laser)."""
+        if getattr(self, "_loading", False) or self.language.currentData() != "gcode":
+            return
+        self.connection.setCurrentIndex(self.connection.findData("serial"))
+        if self.baud.currentText() == "9600":
+            self.baud.setCurrentText("115200")
+        self.send_sf.setChecked(True)
+        if not self.tool_up.toPlainText().strip() and not self.tool_down.toPlainText().strip():
+            self.lift.setCurrentIndex(self.lift.findData("z"))
+
+    def _lift_chosen(self, *_a):
+        """A way of lifting chosen: its commands and pause in the fields."""
+        lid = self.lift.currentData()
+        if getattr(self, "_loading", False) or lid == "own":
+            return
+        _lid, _label, up, down, delay = next(e for e in LIFTS if e[0] == lid)
+        self._loading = True
+        self.tool_up.setPlainText(up)
+        self.tool_down.setPlainText(down)
+        self.tool_delay.setValue(delay)
+        self._loading = False
+
+    def _lift_typed(self):
+        """Commands typed by hand: the list says which way that is (or own)."""
+        if getattr(self, "_loading", False):
+            return
+        self._loading = True
+        self.lift.setCurrentIndex(self.lift.findData(lift_of(self.tool_up.toPlainText(),
+                                                             self.tool_down.toPlainText())))
+        self._loading = False
+
     def _update(self, *_a):
+        gcode = self.language.currentData() == "gcode"
         serial = self.connection.currentData() == "serial"
         self.baud_row.setVisible(serial)
-        self.flow_row.setVisible(serial)
+        self.flow_row.setVisible(serial and not gcode)
+        self.connection_row.setVisible(not gcode)          # a GRBL board is always a serial port
         self.dmpl_row.setVisible(self.language.currentData() == "dmpl")
-        self.force_row.setVisible(self.send_sf.isChecked())
-        self.sf_hint.setVisible(not self.send_sf.isChecked())
+        self.units_row.setVisible(not gcode)               # G-code is in mm
+        self.pacing_row.setVisible(not gcode)              # the board says when it can take more
+        self.send_sf.setVisible(not gcode)                 # G-code always sends the speed (F), no force
+        self.force_row.setVisible(self.send_sf.isChecked() and not gcode)
+        self.sf_hint.setVisible(not self.send_sf.isChecked() and not gcode)
+        self.speed.setSpecialValueText("–" if gcode else _("from the panel"))
+        self.gcode_card.setVisible(gcode)
         port = self.port.currentText().strip()
         import os
         problem = transport.access_problem(port)
@@ -392,10 +500,29 @@ class ProfileEditor(QDialog):
             swap_xy=self.swap.isChecked(), invert_x=self.inv_x.isChecked(), invert_y=self.inv_y.isChecked(),
             knife_offset_mm=self.knife.value(), overcut_mm=self.overcut.value(), corner_deg=self.corner.value(),
             send_speed_force=self.send_sf.isChecked(), speed_cm_s=(self.speed.value() / 10.0) or None,
-            force_g=float(self.force.value()) if self.force.value() else None, pacing=self.pacing.currentData())
+            force_g=float(self.force.value()) if self.force.value() else None, pacing=self.pacing.currentData(),
+            tool_up=self._commands(self.tool_up), tool_down=self._commands(self.tool_down),
+            tool_delay_s=self.tool_delay.value(), gcode_start=self._commands(self.gcode_start),
+            gcode_end=self._commands(self.gcode_end))
         if not new.name:
             raise profiles.ProfileError(_("Give the cutter a name."))
+        if new.language == "gcode":
+            new = dataclasses.replace(new, connection="serial", send_speed_force=True)
+            if new.speed_cm_s is None:
+                raise profiles.ProfileError(_("Set the speed: G-code sends it with every path."))
+            if not new.tool_up or not new.tool_down:
+                raise profiles.ProfileError(_("Say how the pen goes up and down (Pen and knife)."))
+            for text in (new.tool_up, new.tool_down, new.gcode_start, new.gcode_end):
+                if not profiles.is_gcode_text(text):
+                    raise profiles.ProfileError(_("The G-code commands may have only plain letters, digits and "
+                                                  "signs, and none of ? ! ~ (the board takes them as commands "
+                                                  "at once)."))
         return new.validate()
+
+    @staticmethod
+    def _commands(box):
+        """A box's commands as the profile keeps them: one a line, no blank lines."""
+        return "\n".join(profiles.gcode_lines(box.toPlainText()))
 
     def _write(self, pid):
         try:

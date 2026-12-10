@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:41+0100\n"
+"POT-Creation-Date: 2026-12-10 17:49+0100\n"
 "PO-Revision-Date: 2026-11-15 17:49+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pl\n"
@@ -276,6 +276,11 @@ msgstr ""
 msgid "A path has a point that is not a number."
 msgstr "Ścieżka ma punkt, który nie jest liczbą."
 
+msgid "A pause after each lift and lowering: a servo needs a moment to get there"
+msgstr ""
+"Pauza po każdym podniesieniu i opuszczeniu: serwo potrzebuje chwili, żeby"
+" dojechać"
+
 msgid ""
 "A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral, "
 "hatching or a sketch"
@@ -384,6 +389,12 @@ msgstr "Jak w systemie"
 
 msgid "Asks GitHub; nothing about you is sent."
 msgstr "Pyta GitHub; nic o Tobie nie jest wysyłane."
+
+msgid "At the end"
+msgstr "Na końcu"
+
+msgid "At the start"
+msgstr "Na początku"
 
 msgid "Authors"
 msgstr "Autorzy"
@@ -854,6 +865,9 @@ msgstr "Gotowe: ploter skończył zadanie (%(lines)d linii, %(port)s)."
 
 msgid "Dot spacing"
 msgstr "Odstęp kropek"
+
+msgid "Down"
+msgstr "W dół"
 
 msgid "Drag between two points to measure"
 msgstr "Przeciągnij między dwoma punktami, żeby zmierzyć"
@@ -1384,6 +1398,9 @@ msgstr "Licencja"
 msgid "Lift the pen where the picture is white"
 msgstr "Podnoś pisak tam, gdzie obraz jest biały"
 
+msgid "Lifted by"
+msgstr "Podnoszony przez"
+
 msgid "Light"
 msgstr "Jasny"
 
@@ -1683,6 +1700,13 @@ msgstr ""
 "W Linuksie ploter to plik urządzenia i wysyłać do niego mogą tylko "
 "członkowie jego grupy:"
 
+msgid ""
+"One command a line. The angle (S) or the height (Z) differs from machine "
+"to machine: check them. On a laser board M3 switches the LASER on."
+msgstr ""
+"Jedno polecenie w linii. Kąt (S) albo wysokość (Z) są różne na różnych "
+"maszynach: sprawdź je. Na płycie lasera M3 WŁĄCZA LASER."
+
 msgid "One line: the rows joined at the edges"
 msgstr "Jedna linia: rzędy połączone na brzegach"
 
@@ -1778,6 +1802,9 @@ msgstr "Wzór"
 msgid "Pattern of shapes"
 msgstr "Wzór z kształtów"
 
+msgid "Pause after"
+msgstr "Pauza po"
+
 msgid ""
 "Peel the triangle off: it should come away cleanly, and the backing must "
 "not be cut through"
@@ -1785,6 +1812,9 @@ msgstr "Zdejmij trójkąt: ma zejść czysto, a podkład nie może być przecię
 
 msgid "Pen"
 msgstr "Pióro"
+
+msgid "Pen and knife (G-code)"
+msgstr "Pisak i nóż (G-code)"
 
 msgid "Pen path"
 msgstr "Ścieżka pisaka"
@@ -1992,6 +2022,20 @@ msgctxt "ribbon"
 msgid "Save"
 msgstr "Zapisz"
 
+msgid "Save .dmpl"
+msgstr "Zapisz .dmpl"
+
+msgctxt "ribbon"
+msgid "Save .dmpl"
+msgstr "Zapisz .dmpl"
+
+msgid "Save .gcode"
+msgstr "Zapisz .gcode"
+
+msgctxt "ribbon"
+msgid "Save .gcode"
+msgstr "Zapisz .gcode"
+
 msgid "Save .hpgl"
 msgstr "Zapisz .hpgl"
 
@@ -2038,6 +2082,9 @@ msgstr "Zapisano %s"
 #, python-format
 msgid "Saved %s (%d bytes)"
 msgstr "Zapisano %s (%d bajtów)"
+
+msgid "Say how the pen goes up and down (Pen and knife)."
+msgstr "Podaj, jak pisak idzie w górę i w dół (Pisak i nóż)."
 
 msgid "Search"
 msgstr "Szukaj"
@@ -2121,6 +2168,14 @@ msgstr ""
 "Wysłano %d bajtów do %s. Ploter tnie ze swojej pamięci z prędkością "
 "ustawioną na panelu."
 
+msgid "Sent after the job, when the head is back at zero"
+msgstr "Wysyłane po zadaniu, gdy głowica wróci na zero"
+
+msgid "Sent before the job, e.g. $H (home) or G10 L20 P1 X0 Y0 (zero here)"
+msgstr ""
+"Wysyłane przed zadaniem, np. $H (bazowanie) albo G10 L20 P1 X0 Y0 (zero "
+"tutaj)"
+
 msgid "Sent by the computer"
 msgstr "Wysyłane z komputera"
 
@@ -2150,6 +2205,9 @@ msgid ""
 msgstr ""
 "Ustaw zaznaczony tekst wzdłuż zaznaczonego kształtu (linii, krzywej, "
 "okręgu...): zaznacz tekst i kształt"
+
+msgid "Set the speed: G-code sends it with every path."
+msgstr "Ustaw prędkość: G-code wysyła ją z każdą ścieżką."
 
 msgid "Settings"
 msgstr "Ustawienia"
@@ -2400,6 +2458,13 @@ msgstr "Tekst: kliknij, gdzie ma się zaczynać"
 
 msgid "Thank you! The support page opens in the browser."
 msgstr "Dziękuję! Strona wsparcia otwiera się w przeglądarce."
+
+msgid ""
+"The G-code commands may have only plain letters, digits and signs, and "
+"none of ? ! ~ (the board takes them as commands at once)."
+msgstr ""
+"Polecenia G-code mogą mieć tylko zwykłe litery, cyfry i znaki, bez ? ! ~ "
+"(płyta wykonuje je od razu jako polecenia)."
 
 msgid "The applications menu now starts this version of Vintyl."
 msgstr "Menu aplikacji uruchamia teraz tę wersję Vintyla."
@@ -2780,6 +2845,9 @@ msgstr "Jednostki na mm"
 msgid "Unsaved changes"
 msgstr "Niezapisane zmiany"
 
+msgid "Up"
+msgstr "W górę"
+
 msgid "Updates"
 msgstr "Aktualizacje"
 
@@ -2987,6 +3055,15 @@ msgstr "zadziałała krańcówka: pozycja utracona, bazuj ponownie"
 msgid "a number is not written right"
 msgstr "liczba jest źle zapisana"
 
+msgid "a servo on the spindle output (M3 / M5)"
+msgstr "serwo na wyjściu wrzeciona (M3 / M5)"
+
+msgid "a servo or a solenoid on the Z axis (FluidNC)"
+msgstr "serwo albo elektromagnes na osi Z (FluidNC)"
+
+msgid "a solenoid on the coolant output (M8 / M9)"
+msgstr "elektromagnes na wyjściu chłodziwa (M8 / M9)"
+
 msgid "across"
 msgstr "w poprzek"
 
@@ -3138,6 +3215,9 @@ msgstr "na zewnątrz"
 msgid "own"
 msgstr "własny"
 
+msgid "own commands"
+msgstr "własne polecenia"
+
 #, python-format
 msgid "past the length of %g mm"
 msgstr "poza długość %g mm"
@@ -3167,6 +3247,9 @@ msgstr "część elementów pominięto: %s"
 #, python-format
 msgid "speed %g mm/s"
 msgstr "prędkość %g mm/s"
+
+msgid "the Z axis, a stepper"
+msgstr "oś Z, silnik krokowy"
 
 msgid "the jog goes beyond the machine's travel"
 msgstr "ruch ręczny wychodzi poza zakres maszyny"

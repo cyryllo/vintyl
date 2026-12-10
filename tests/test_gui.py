@@ -1369,6 +1369,57 @@ def test_the_settings_window_keeps_a_gcode_plotter_gcode(win):
     dlg.restore()
 
 
+def test_the_settings_of_a_gcode_plotter_show_its_pen_and_hide_the_cutters_fields(win):
+    from vintyl.gui.profile_editor import ProfileEditor
+    dlg = ProfileEditor(win.profile_entries["grbl-servo"], win)
+    assert not dlg.gcode_card.isHidden() and dlg.lift.currentData() == "servo"
+    assert dlg.tool_up.toPlainText() == "M5" and dlg.tool_down.toPlainText() == "M3 S90"
+    for row in (dlg.units_row, dlg.pacing_row, dlg.send_sf, dlg.force_row, dlg.connection_row, dlg.flow_row,
+                dlg.dmpl_row):
+        assert row.isHidden()
+    assert not dlg.baud_row.isHidden()
+    # another way of lifting: its commands; typed by hand: own
+    dlg.lift.setCurrentIndex(dlg.lift.findData("z"))
+    assert (dlg.tool_up.toPlainText(), dlg.tool_down.toPlainText()) == ("G0 Z5", "G1 Z0 F1000")
+    assert dlg.tool_delay.value() == 0.0
+    dlg.tool_down.setPlainText("G1 Z-0.4 F300")
+    assert dlg.lift.currentData() == "own"
+    dlg.gcode_start.setPlainText("G10 L20 P1 X0 Y0\n\n  $H  \n")
+    p = dlg.profile()
+    assert p.tool_up == "G0 Z5" and p.tool_down == "G1 Z-0.4 F300" and p.gcode_start == "G10 L20 P1 X0 Y0\n$H"
+    # a cutter's settings: no G-code card
+    dlg = ProfileEditor(win.profile_entries["vevor-ki-375a"], win)
+    assert dlg.gcode_card.isHidden() and not dlg.units_row.isHidden()
+
+
+def test_a_cutter_made_a_gcode_plotter_gets_a_serial_port_and_the_z_axis(win):
+    """Not the servo on the spindle output: on a laser board its M3 fires the laser."""
+    from vintyl.gui.profile_editor import ProfileEditor
+    from vintyl.core.profile import ProfileError
+    dlg = ProfileEditor(win.profile_entries["vevor-870"], win)
+    dlg.language.setCurrentIndex(dlg.language.findData("gcode"))
+    assert dlg.connection.currentData() == "serial" and dlg.baud.currentText() == "115200"
+    assert dlg.lift.currentData() == "z" and dlg.send_sf.isChecked()
+    dlg.speed.setValue(0)
+    with pytest.raises(ProfileError, match="Set the speed"):
+        dlg.profile()
+    dlg.speed.setValue(40)
+    dlg.tool_up.setPlainText("")
+    with pytest.raises(ProfileError, match="up and down"):
+        dlg.profile()
+    dlg.tool_up.setPlainText("G0 Z5 (up?)")
+    with pytest.raises(ProfileError, match="none of"):
+        dlg.profile()
+    dlg.tool_up.setPlainText("G0 Z3")
+    dlg.save_new("My pen plotter")
+    win.reload_profiles(dlg.chosen)
+    p = win.profile
+    assert p.language == "gcode" and p.connection == "serial" and p.tool_up == "G0 Z3" and p.speed_cm_s == 4.0
+    assert win.btn_save.text() == "Save .gcode" and win.act_save_cut.iconText() == "Save .gcode"
+    win.profile_box.setCurrentIndex(win.profile_names.index("vevor-ki-375a"))
+    assert win.btn_save.text() == "Save .hpgl"
+
+
 def test_the_machine_line_says_when_the_port_is_missing(win, tmp_path):
     win.use_profile_values(port=str(tmp_path / "lp9"))
     win.refresh_job()

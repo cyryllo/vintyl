@@ -130,7 +130,7 @@ class Profile:
         need(_number(self.tool_delay_s) and 0 <= self.tool_delay_s <= 10, "tool_delay_s must be from 0 to 10")
         for key in ("tool_up", "tool_down", "gcode_start", "gcode_end"):
             v = getattr(self, key)
-            need(isinstance(v, str) and _gcode_text(v), key + " must be G-code: plain ASCII, without ? ! ~ "
+            need(isinstance(v, str) and is_gcode_text(v), key + " must be G-code: plain ASCII, without ? ! ~ "
                  "(GRBL takes them as commands at once)")
         if self.language == "gcode":
             # never draw across the paper: a pen that cannot be lifted is not a plotter
@@ -148,7 +148,7 @@ def _number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def _gcode_text(text):
+def is_gcode_text(text):
     """G-code the board can take: printable ASCII lines, none of GRBL's
     real-time characters (?, !, ~ act the moment they arrive, even inside
     a comment)."""

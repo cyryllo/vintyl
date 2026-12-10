@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:41+0100\n"
+"POT-Creation-Date: 2026-12-10 17:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -247,6 +247,9 @@ msgstr ""
 msgid "A path has a point that is not a number."
 msgstr ""
 
+msgid "A pause after each lift and lowering: a servo needs a moment to get there"
+msgstr ""
+
 msgid ""
 "A photo or a picture (PNG, JPG) drawn with the pen: waves, a spiral, "
 "hatching or a sketch"
@@ -344,6 +347,12 @@ msgid "As the system"
 msgstr ""
 
 msgid "Asks GitHub; nothing about you is sent."
+msgstr ""
+
+msgid "At the end"
+msgstr ""
+
+msgid "At the start"
 msgstr ""
 
 msgid "Authors"
@@ -786,6 +795,9 @@ msgid "Done: the plotter has finished the job (%(lines)d lines, %(port)s)."
 msgstr ""
 
 msgid "Dot spacing"
+msgstr ""
+
+msgid "Down"
 msgstr ""
 
 msgid "Drag between two points to measure"
@@ -1276,6 +1288,9 @@ msgstr ""
 msgid "Lift the pen where the picture is white"
 msgstr ""
 
+msgid "Lifted by"
+msgstr ""
+
 msgid "Light"
 msgstr ""
 
@@ -1553,6 +1568,11 @@ msgid ""
 " send to it:"
 msgstr ""
 
+msgid ""
+"One command a line. The angle (S) or the height (Z) differs from machine "
+"to machine: check them. On a laser board M3 switches the LASER on."
+msgstr ""
+
 msgid "One line: the rows joined at the edges"
 msgstr ""
 
@@ -1640,12 +1660,18 @@ msgstr ""
 msgid "Pattern of shapes"
 msgstr ""
 
+msgid "Pause after"
+msgstr ""
+
 msgid ""
 "Peel the triangle off: it should come away cleanly, and the backing must "
 "not be cut through"
 msgstr ""
 
 msgid "Pen"
+msgstr ""
+
+msgid "Pen and knife (G-code)"
 msgstr ""
 
 msgid "Pen path"
@@ -1844,6 +1870,20 @@ msgctxt "ribbon"
 msgid "Save"
 msgstr ""
 
+msgid "Save .dmpl"
+msgstr ""
+
+msgctxt "ribbon"
+msgid "Save .dmpl"
+msgstr ""
+
+msgid "Save .gcode"
+msgstr ""
+
+msgctxt "ribbon"
+msgid "Save .gcode"
+msgstr ""
+
 msgid "Save .hpgl"
 msgstr ""
 
@@ -1888,6 +1928,9 @@ msgstr ""
 
 #, python-format
 msgid "Saved %s (%d bytes)"
+msgstr ""
+
+msgid "Say how the pen goes up and down (Pen and knife)."
 msgstr ""
 
 msgid "Search"
@@ -1968,6 +2011,12 @@ msgid ""
 " on its panel."
 msgstr ""
 
+msgid "Sent after the job, when the head is back at zero"
+msgstr ""
+
+msgid "Sent before the job, e.g. $H (home) or G10 L20 P1 X0 Y0 (zero here)"
+msgstr ""
+
 msgid "Sent by the computer"
 msgstr ""
 
@@ -1990,6 +2039,9 @@ msgstr ""
 msgid ""
 "Set the selected text along the selected shape (a line, a curve, a "
 "circle...): select the text and the shape"
+msgstr ""
+
+msgid "Set the speed: G-code sends it with every path."
 msgstr ""
 
 msgid "Settings"
@@ -2216,6 +2268,11 @@ msgid "Text: click where it should start"
 msgstr ""
 
 msgid "Thank you! The support page opens in the browser."
+msgstr ""
+
+msgid ""
+"The G-code commands may have only plain letters, digits and signs, and "
+"none of ? ! ~ (the board takes them as commands at once)."
 msgstr ""
 
 msgid "The applications menu now starts this version of Vintyl."
@@ -2548,6 +2605,9 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr ""
 
+msgid "Up"
+msgstr ""
+
 msgid "Updates"
 msgstr ""
 
@@ -2731,6 +2791,15 @@ msgstr ""
 msgid "a number is not written right"
 msgstr ""
 
+msgid "a servo on the spindle output (M3 / M5)"
+msgstr ""
+
+msgid "a servo or a solenoid on the Z axis (FluidNC)"
+msgstr ""
+
+msgid "a solenoid on the coolant output (M8 / M9)"
+msgstr ""
+
 msgid "across"
 msgstr ""
 
@@ -2882,6 +2951,9 @@ msgstr ""
 msgid "own"
 msgstr ""
 
+msgid "own commands"
+msgstr ""
+
 #, python-format
 msgid "past the length of %g mm"
 msgstr ""
@@ -2910,6 +2982,9 @@ msgstr ""
 
 #, python-format
 msgid "speed %g mm/s"
+msgstr ""
+
+msgid "the Z axis, a stepper"
 msgstr ""
 
 msgid "the jog goes beyond the machine's travel"

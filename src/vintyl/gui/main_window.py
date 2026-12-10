@@ -4200,10 +4200,21 @@ class MainWindow(QMainWindow):
         port = self.profile.port
         return info_dialogs.access_dialog(self, port, transport.access_problem(port), show)
 
+    def _save_labels(self, p):
+        """The Save button, the menu and the ribbon name the machine's file: .hpgl, .dmpl or .gcode."""
+        menu, ribbon = {"dmpl": (_("Save .dmpl"), pgettext("ribbon", "Save .dmpl")),
+                        "gcode": (_("Save .gcode"), pgettext("ribbon", "Save .gcode"))}.get(
+            p.language, (_("Save .hpgl"), pgettext("ribbon", "Save .hpgl")))
+        if self.btn_save.text() != menu:
+            self.btn_save.setText(menu)
+            self.act_save_cut.setText(menu)
+            self.act_save_cut.setIconText(ribbon)
+
     def refresh_job(self):
         self.check_port_access()
         self.view.show_frame(self.weed_frame_polyline(self._frame_polys(*self.design.material_paths())))
         p = self.job_profile()
+        self._save_labels(p)
         self.profile_label.setText("%s · %s · %s" % (p.name, p.language.upper(), p.port or _("no port")))
         busy = getattr(self, "sending", False)
         self.last_job = None

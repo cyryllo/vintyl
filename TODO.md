@@ -39,9 +39,11 @@ pisakiem.
   otwarcie portu restartuje Arduino), ostrzeżenia płyty (`$32`) i alarm
   blokują start, kolejny kolor po `Idle`, lista „sprawdź” w wersji dla
   stołu. Blokada z kroku 1 usunięta.
-- [ ] **4. Okno ustawień plotera**: sekcja „Pisak / nóż” z wzorami
-  (serwo, oś Z, elektromagnes, własne), pola HPGL/DMPL schowane;
-  przycisk „Zapisz .hpgl” według języka („.gcode”).
+- [x] **4. Okno ustawień plotera**: karta „Pisak i nóż (G-code)” z
+  wzorami (serwo M3/M5, oś Z, serwo/elektromagnes na Z w FluidNC,
+  elektromagnes M8/M9, własne), pauza, polecenia na początek i koniec;
+  pola HPGL/DMPL schowane; zmiana na G-code ustawia port szeregowy,
+  115200 i oś Z (nie serwo: M3 zapala laser); „Zapisz .gcode/.dmpl”.
 - [ ] **5. Sterowanie maszyną**: Połącz, Bazuj `$H`, Odblokuj `$X`, jog,
   „Zero tutaj” (`G10 L20 P1 X0 Y0`), próba pisaka.
 - [ ] **6.** Dokumentacja (README, instrukcja EN/PL, strona), wydanie
