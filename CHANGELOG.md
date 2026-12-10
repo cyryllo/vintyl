@@ -21,6 +21,10 @@
   start and at the end; the fields only cutters have are hidden. Made G-code, a profile gets a serial port at
   115200 and the Z axis (not the servo: on a laser board M3 fires the laser).
 - The Save button names the machine's file: Save .hpgl, Save .dmpl or Save .gcode.
+- Plotter control (a button in the machine panel of a G-code plotter): connect, the board's state and the
+  head's place from zero, home ($H), unlock ($X), move the head with arrows as the screen shows the material
+  (steps of 0.1 to 50 mm, a speed), make its place the zero, back to zero, the pen up and down with the
+  profile's commands. The window stays open beside the design; its buttons wait while a job is drawn.
 - Talking to the board over USB (adapted from Kerfly's GRBL laser support): its greeting (GRBL or FluidNC),
   its settings, the job streamed as fast as the board takes it without overflowing its buffer, the end of a
   job only when the machine has finished, errors and alarms explained. Stop holds the machine, resets it once

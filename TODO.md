@@ -44,8 +44,11 @@ pisakiem.
   elektromagnes M8/M9, własne), pauza, polecenia na początek i koniec;
   pola HPGL/DMPL schowane; zmiana na G-code ustawia port szeregowy,
   115200 i oś Z (nie serwo: M3 zapala laser); „Zapisz .gcode/.dmpl”.
-- [ ] **5. Sterowanie maszyną**: Połącz, Bazuj `$H`, Odblokuj `$X`, jog,
-  „Zero tutaj” (`G10 L20 P1 X0 Y0`), próba pisaka.
+- [x] **5. Sterowanie maszyną**: okno „Sterowanie ploterem” (przycisk w
+  panelu maszyny przy profilu G-code): Połącz/Rozłącz, stan i pozycja od
+  zera, Bazuj `$H`, Odblokuj `$X`, strzałki jak na ekranie (krok 0,1–50 mm,
+  prędkość), „Zero tutaj” (`G10 L20 P1 X0 Y0`), „Na zero”, pisak w górę /
+  w dół; każde polecenie w osobnym wątku, nic w trakcie zadania.
 - [ ] **6.** Dokumentacja (README, instrukcja EN/PL, strona), wydanie
   0.9.7. Sprawdzić klucze FluidNC `rc_servo` / `solenoid` (wiki.fluidnc.com
   było 10.12 nieosiągalne).

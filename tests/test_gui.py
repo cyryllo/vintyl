@@ -389,6 +389,95 @@ def test_stop_on_a_grbl_board_lifts_the_pen(win, svg_file, monkeypatch, messages
     assert "pen lifted" in messages[0]
 
 
+def _wait_task(dlg):
+    if dlg.task is not None:
+        assert dlg.task.wait(10000)
+    QApplication.processEvents()
+
+
+def test_the_plotter_control_button_is_there_for_gcode_plotters_only(win):
+    assert win.btn_plotter.isHidden()
+    win.profile_box.setCurrentIndex(win.profile_names.index("grbl-z"))
+    assert not win.btn_plotter.isHidden()
+
+
+def test_plotter_control_connects_moves_the_head_sets_zero_and_tries_the_pen(win, svg_file, monkeypatch,
+                                                                             messages):
+    board, opened = _plotter(win, svg_file, monkeypatch)
+    dlg = win.plotter_control(show=False)
+    assert not dlg.arrows["up"].isEnabled() and dlg.state.text() == "Not connected"
+    dlg.toggle_connection()
+    _wait_task(dlg)
+    assert "Grbl 1.1h" in dlg.state.text() and dlg.arrows["up"].isEnabled()
+    assert dlg.btn_connect.text() == "Disconnect"
+    # the arrows as the screen shows the material: right = +X, up (away) = +Y on the built-in plotter
+    dlg.step.setCurrentIndex(dlg.step.findData(10.0))
+    dlg.jog("right")
+    _wait_task(dlg)
+    dlg.jog("up")
+    _wait_task(dlg)
+    assert board.pos == [10.0, 10.0] and board.lines[-1].startswith("$J=G91 G21 X0.000 Y10.000 F")
+    dlg.run(dlg.board.zero_here)
+    _wait_task(dlg)
+    assert board.wco == [10.0, 10.0]
+    dlg.jog("left")
+    _wait_task(dlg)
+    dlg.poll()
+    _wait_task(dlg)
+    assert "X -10.00 Y 0.00 mm" in dlg.state.text()
+    dlg.btn_to_zero.click()
+    _wait_task(dlg)
+    assert board.lines[-2:] == ["M5", "G90 G0 X0 Y0"] and board.pos == [10.0, 10.0]
+    dlg.btn_pen_down.click()
+    _wait_task(dlg)
+    dlg.btn_pen_up.click()
+    _wait_task(dlg)
+    assert board.lines[-2:] == ["M3 S90", "M5"]
+    # Start uses the same connection: the port is not opened again
+    _finish(win.start())
+    assert len(opened) == 1 and messages == []
+    dlg.toggle_connection()
+    assert board.closed and dlg.state.text() == "Not connected"
+
+
+def test_plotter_control_unlocks_and_homes_a_board_in_alarm(win, svg_file, monkeypatch, messages):
+    board, opened = _plotter(win, svg_file, monkeypatch, state="Alarm")
+    dlg = win.plotter_control(show=False)
+    dlg.toggle_connection()
+    _wait_task(dlg)
+    assert "alarm" in dlg.state.text()
+    dlg.btn_unlock.click()
+    _wait_task(dlg)
+    assert board.state == "Idle" and "idle" in dlg.state.text()
+    board.pos = [5.0, 5.0]
+    dlg.btn_home.click()
+    _wait_task(dlg)
+    assert board.lines[-1] == "$H" and board.pos == [0.0, 0.0]
+
+
+def test_plotter_control_says_what_the_board_refused(win, svg_file, monkeypatch, messages):
+    board, opened = _plotter(win, svg_file, monkeypatch, settings={"$32": "1", "$22": "0"})
+    dlg = win.plotter_control(show=False)
+    dlg.toggle_connection()
+    _wait_task(dlg)
+    assert "$32=0" in dlg.message.text() and not dlg.message.isHidden()
+    dlg.btn_home.click()
+    _wait_task(dlg)
+    assert "$22=0" in dlg.message.text()
+
+
+def test_plotter_control_waits_while_a_job_is_sent(win, svg_file, monkeypatch, messages):
+    board, opened = _plotter(win, svg_file, monkeypatch, busy_reads=300)
+    dlg = win.plotter_control(show=False)
+    dlg.toggle_connection()
+    _wait_task(dlg)
+    w = win.start()
+    assert not dlg.arrows["up"].isEnabled() and not dlg.btn_connect.isEnabled()
+    assert dlg.run(dlg.board.unlock) is False
+    _finish(w)
+    assert dlg.arrows["up"].isEnabled()
+
+
 def test_the_check_list_of_a_plotter_on_a_bed(win):
     from PySide6.QtWidgets import QLabel
     dlg = REAL_START_DIALOGS[0](win, "GRBL", "/dev/ttyUSB0", True, "Paper", None, False, False, "", show=False,

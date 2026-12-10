@@ -1603,6 +1603,12 @@ class MainWindow(QMainWindow):
         wl.addWidget(self.port_problem, 1)
         self.port_warning.setVisible(False)
         lay.addWidget(self.port_warning)
+        # a GRBL / FluidNC plotter: its control window (connect, home, move the head, the pen)
+        self.btn_plotter = QPushButton(icons.tabler("plug-connected"), _("Plotter control…"))
+        self.btn_plotter.setToolTip(_("Connect, home, move the head, set its zero, try the pen"))
+        self.btn_plotter.clicked.connect(lambda: self.plotter_control())
+        self.btn_plotter.setVisible(False)
+        lay.addWidget(self.btn_plotter)
         # what is in the holder: the knife cuts, a pen (or a pencil) draws
         self.tool_box = Segmented(icon_size=22)
         self.tool_box.setObjectName("segmented")
@@ -4215,6 +4221,7 @@ class MainWindow(QMainWindow):
         self.view.show_frame(self.weed_frame_polyline(self._frame_polys(*self.design.material_paths())))
         p = self.job_profile()
         self._save_labels(p)
+        self.btn_plotter.setVisible(p.language == "gcode")
         self.profile_label.setText("%s · %s · %s" % (p.name, p.language.upper(), p.port or _("no port")))
         busy = getattr(self, "sending", False)
         self.last_job = None
@@ -4352,6 +4359,10 @@ class MainWindow(QMainWindow):
                       p.language, len(job.text), job.cut_mm / 1000.0, "draw" if self.is_pen() else "cut")
         if p.language == "gcode":
             from vintyl.gui.sender import GrblSendWorker
+            if self._board_busy():
+                self.statusBar().showMessage(_("The plotter is still doing a command of its control window: "
+                                               "try again in a moment."), 8000)
+                return None
             self.worker = GrblSendWorker(job.text, p, self._board(p), self)
         else:
             self.worker = SendWorker(job.text, p, p.port, encoder_for(p).units_per_mm, self)
@@ -4363,6 +4374,23 @@ class MainWindow(QMainWindow):
         self.worker.start()
         return self.worker
 
+    def plotter_control(self, show=True):
+        """The plotter's control window (not modal; one for the window)."""
+        from vintyl.gui.plotter_control import PlotterControl
+        dlg = getattr(self, "plotter_dialog", None)
+        if dlg is None:
+            dlg = self.plotter_dialog = PlotterControl(self)
+        if show:
+            dlg.show()
+            dlg.raise_()
+            dlg.activateWindow()
+        return dlg
+
+    def _board_busy(self):
+        """A command of the control window is still with the board."""
+        dlg = getattr(self, "plotter_dialog", None)
+        return dlg is not None and dlg.busy()
+
     def _board(self, p):
         """The GRBL / FluidNC board of this profile. It stays connected from
         one job to the next (the colours of a design, the knife test): opening
@@ -4372,6 +4400,7 @@ class MainWindow(QMainWindow):
         self._close_board(keep_for=p)
         if getattr(self, "board", None) is None:
             self.board = grbl.Grbl(p.port, p.baud)
+        self.board.use_profile(p)                  # a stop or "to zero" lifts the pen with this profile's commands
         return self.board
 
     def _close_board(self, keep_for=None):
@@ -4379,7 +4408,7 @@ class MainWindow(QMainWindow):
         the same port and speed. Never while a job is being sent to it."""
         b = getattr(self, "board", None)
         w = getattr(self, "worker", None)
-        if b is None or (w is not None and w.isRunning()):
+        if b is None or (w is not None and w.isRunning()) or self._board_busy():
             return
         if keep_for is not None and keep_for.language == "gcode" and (b.port, b.baud) == (keep_for.port,
                                                                                           keep_for.baud):
@@ -4663,6 +4692,9 @@ class MainWindow(QMainWindow):
         for w in (self.btn_start, self.btn_save, self.btn_test, self.act_save_cut, self.profile_box, self.act_profile,
                   self.view):
             w.setEnabled(not on)
+        dlg = getattr(self, "plotter_dialog", None)
+        if dlg is not None:
+            dlg.update_state()                     # its buttons wait while the job has the board
 
     def closeEvent(self, event):
         if not self.maybe_save():
@@ -4672,6 +4704,9 @@ class MainWindow(QMainWindow):
         if w is not None and w.isRunning():
             w.request_stop()
             w.wait(15000)
+        dlg = getattr(self, "plotter_dialog", None)
+        if dlg is not None:
+            dlg.close()
         self._close_board()
         # a thread still asking GitHub must not be torn down running (a crash at the end)
         check = getattr(self, "_update_check", None)

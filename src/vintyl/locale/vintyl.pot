@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:49+0100\n"
+"POT-Creation-Date: 2026-12-10 18:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -361,6 +361,9 @@ msgstr ""
 msgid "Away"
 msgstr ""
 
+msgid "Away from the front"
+msgstr ""
+
 msgid "Axes"
 msgstr ""
 
@@ -377,6 +380,9 @@ msgid "Blade"
 msgstr ""
 
 msgid "Blue"
+msgstr ""
+
+msgid "Board"
 msgstr ""
 
 msgid "Bold"
@@ -506,6 +512,16 @@ msgid "Commands"
 msgstr ""
 
 msgid "Concentric"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Connect, home, move the head, set its zero, try the pen"
+msgstr ""
+
+#, python-format
+msgid "Connecting to %s…"
 msgstr ""
 
 msgid "Connection"
@@ -738,6 +754,9 @@ msgid "Difference: cut the other selected shapes out of the first one"
 msgstr ""
 
 msgid "Direction"
+msgstr ""
+
+msgid "Disconnect"
 msgstr ""
 
 msgid "Distance"
@@ -1058,6 +1077,9 @@ msgstr ""
 msgid "Hatching"
 msgstr ""
 
+msgid "Head"
+msgstr ""
+
 msgid "Head length (%)"
 msgstr ""
 
@@ -1091,7 +1113,13 @@ msgid ""
 "the list."
 msgstr ""
 
+msgid "Home"
+msgstr ""
+
 msgid "Homing is switched off on this board ($22=0)."
+msgstr ""
+
+msgid "Homing…"
 msgstr ""
 
 msgid "Honeycomb"
@@ -1265,6 +1293,9 @@ msgid "Lay out tightly…"
 msgstr ""
 
 msgid "Leave out specks under"
+msgstr ""
+
+msgid "Left"
 msgstr ""
 
 msgid "Left edges"
@@ -1484,6 +1515,9 @@ msgctxt "tool strip"
 msgid "Nodes"
 msgstr ""
 
+msgid "Not connected"
+msgstr ""
+
 msgid "Not now"
 msgstr ""
 
@@ -1628,6 +1662,9 @@ msgstr ""
 msgid "Orange"
 msgstr ""
 
+msgid "Out of the alarm without homing ($X). Only when you know where the head is"
+msgstr ""
+
 msgid "Outer size (mm)"
 msgstr ""
 
@@ -1674,11 +1711,17 @@ msgstr ""
 msgid "Pen and knife (G-code)"
 msgstr ""
 
+msgid "Pen down"
+msgstr ""
+
 msgid "Pen path"
 msgstr ""
 
 msgctxt "ribbon"
 msgid "Pen path"
+msgstr ""
+
+msgid "Pen up"
 msgstr ""
 
 msgid "Pen width"
@@ -1703,6 +1746,12 @@ msgid "Pictures (%s)"
 msgstr ""
 
 msgid "Pink"
+msgstr ""
+
+msgid "Plotter control"
+msgstr ""
+
+msgid "Plotter control…"
 msgstr ""
 
 msgid "Polygon"
@@ -1812,6 +1861,9 @@ msgid "Restore"
 msgstr ""
 
 msgid "Restore factory settings"
+msgstr ""
+
+msgid "Right"
 msgstr ""
 
 msgid "Right edge: how far left from the origin, across the material"
@@ -2195,6 +2247,9 @@ msgstr ""
 msgid "Starting values: check them with the knife test."
 msgstr ""
 
+msgid "Step, mm"
+msgstr ""
+
 msgid "Stop"
 msgstr ""
 
@@ -2353,6 +2408,11 @@ msgstr ""
 msgid "The gap is the vinyl left between the copies."
 msgstr ""
 
+msgid ""
+"The head's place becomes the plotter's zero (G10 L20 P1 X0 Y0): put it "
+"over the corner of the paper where the drawing starts"
+msgstr ""
+
 msgid "The knife is in the holder"
 msgstr ""
 
@@ -2408,6 +2468,9 @@ msgid ""
 "along the material: as short a piece of vinyl as can be"
 msgstr ""
 
+msgid "The pen"
+msgstr ""
+
 msgid "The pen (not the knife) is in the holder, its tip just above the paper"
 msgstr ""
 
@@ -2416,7 +2479,16 @@ msgid ""
 "the window."
 msgstr ""
 
+#, python-format
+msgid "The plotter did not do it: %s"
+msgstr ""
+
 msgid "The plotter is not connected."
+msgstr ""
+
+msgid ""
+"The plotter is still doing a command of its control window: try again in "
+"a moment."
 msgstr ""
 
 msgid ""
@@ -2501,6 +2573,12 @@ msgstr ""
 msgid "To stop the cutter at once: Test (pause) or Reset on its panel."
 msgstr ""
 
+msgid "To the limit switches ($H): the machine knows where it is again"
+msgstr ""
+
+msgid "To zero: the pen up, then the head to the plotter's zero"
+msgstr ""
+
 msgid ""
 "Too shallow: lower the knife further (the plotter's settings). Marks in "
 "the backing: not so far"
@@ -2513,6 +2591,9 @@ msgid "Tools"
 msgstr ""
 
 msgid "Top edges"
+msgstr ""
+
+msgid "Towards the front"
 msgstr ""
 
 msgid "Trace a picture"
@@ -2600,6 +2681,9 @@ msgid "Units"
 msgstr ""
 
 msgid "Units per mm"
+msgstr ""
+
+msgid "Unlock"
 msgstr ""
 
 msgid "Unsaved changes"
@@ -2725,6 +2809,9 @@ msgstr ""
 msgid "Width (mm)"
 msgstr ""
 
+msgid "With the profile's commands: check the servo's angle or the Z height"
+msgstr ""
+
 msgid "Worked into the knife's path by Vintyl"
 msgstr ""
 
@@ -2739,6 +2826,10 @@ msgid "Writing to %s failed: %s"
 msgstr ""
 
 msgid "X"
+msgstr ""
+
+#, python-format
+msgid "X %(x).2f Y %(y).2f mm"
 msgstr ""
 
 msgid "X the other way"
@@ -2768,6 +2859,9 @@ msgid "You have the newest Vintyl (%s)."
 msgstr ""
 
 msgid "Your own cutter profile."
+msgstr ""
+
+msgid "Zero here"
 msgstr ""
 
 msgid "Zigzag"
@@ -2813,6 +2907,9 @@ msgstr ""
 msgid "across: wider than the cutter"
 msgstr ""
 
+msgid "alarm"
+msgstr ""
+
 msgid "along: longer than the sheet"
 msgstr ""
 
@@ -2823,6 +2920,9 @@ msgid "as in the window"
 msgstr ""
 
 msgid "as the system"
+msgstr ""
+
+msgid "asleep"
 msgstr ""
 
 msgid "before the origin (along the material)"
@@ -2840,6 +2940,9 @@ msgstr ""
 msgid "centre"
 msgstr ""
 
+msgid "checking G-code"
+msgstr ""
+
 msgid "corner"
 msgstr ""
 
@@ -2848,6 +2951,12 @@ msgid "cuts %g mm"
 msgstr ""
 
 msgid "design"
+msgstr ""
+
+msgid "door open"
+msgstr ""
+
+msgid "drawing"
 msgstr ""
 
 msgid "everything at once"
@@ -2873,13 +2982,22 @@ msgstr ""
 msgid "hardware (RTS/CTS)"
 msgstr ""
 
+msgid "held"
+msgstr ""
+
 msgid "high (25%)"
 msgstr ""
 
 msgid "highest (30%)"
 msgstr ""
 
+msgid "homing"
+msgstr ""
+
 msgid "homing failed: the limit switch was not found"
+msgstr ""
+
+msgid "idle"
 msgstr ""
 
 msgid "in line"
@@ -2910,6 +3028,9 @@ msgid "millimetres"
 msgstr ""
 
 msgid "mils (1/1000 inch)"
+msgstr ""
+
+msgid "moving"
 msgstr ""
 
 msgid "new project"

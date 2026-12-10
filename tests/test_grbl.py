@@ -235,3 +235,38 @@ def test_home_without_homing_says_so():
     g.connect()
     with pytest.raises(GrblError, match=r"\$22=0"):
         g.home()
+
+
+def test_zero_here_to_zero_and_the_head_from_work_zero():
+    board, g = board_and_grbl()
+    g.connect()
+    g.jog(30, 40, 3000)
+    g.zero_here()
+    assert board.lines[-1] == "G10 L20 P1 X0 Y0" and board.wco == [30.0, 40.0]
+    g.jog(5, 6, 3000)
+    g.status()
+    assert g.position == pytest.approx((5.0, 6.0))          # MPos 35,46 less the work zero 30,40
+    g.to_zero()
+    assert board.lines[-2:] == ["M5", "G90 G0 X0 Y0"] and board.pos == [30.0, 40.0]
+    g.status()
+    assert g.position == pytest.approx((0.0, 0.0))
+
+
+def test_the_pen_goes_up_and_down_with_the_profiles_commands():
+    board, g = board_and_grbl()
+    g.connect()
+    g.tool("M3 S90\nG4 P0.2\n")
+    g.tool("M5")
+    assert board.lines[-3:] == ["M3 S90", "G4 P0.2", "M5"]
+
+
+def test_the_arrows_move_the_head_as_the_screen_shows_it():
+    """The built-in plotters (origin at the front left): right on the screen
+    (across the material, -y) is +X; up on the screen (away, +x) is +Y.
+    A cutter (no swap, no turn): material and machine are the same."""
+    from vintyl.core import profile as prof
+    from vintyl.core.job import machine_delta
+    p = prof.load_builtin("grbl-servo")
+    assert machine_delta(p, 0, -10) == (10, 0)                # right
+    assert machine_delta(p, 10, 0) == (0, 10)                 # up (away from the front)
+    assert machine_delta(Profile(name="c"), 10, -5) == (10, -5)

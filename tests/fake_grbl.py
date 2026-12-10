@@ -41,7 +41,8 @@ class FakeGrbl:
         self._busy = 0
         self._holding = 0
         self._rx = b""              # received, not taken in yet
-        self.pos = [0.0, 0.0]
+        self.pos = [0.0, 0.0]       # machine coordinates
+        self.wco = [0.0, 0.0]       # the work zero in machine coordinates (G10 L20 P1)
         if greets:
             self._greet()
 
@@ -57,7 +58,8 @@ class FakeGrbl:
             c = bytes([byte])
             if c == b"?":
                 self.realtime.append("?")
-                self.out += ("<%s|MPos:%.3f,%.3f,0.000|FS:0,0>\r\n" % (self._report(), *self.pos)).encode()
+                self.out += ("<%s|MPos:%.3f,%.3f,0.000|FS:0,0|WCO:%.3f,%.3f,0.000>\r\n"
+                             % (self._report(), *self.pos, *self.wco)).encode()
             elif c == b"!":
                 self.realtime.append("!")
                 if self.state == "Run":
@@ -122,9 +124,13 @@ class FakeGrbl:
             self.pos[0] += words.get("X", 0.0)
             self.pos[1] += words.get("Y", 0.0)
         elif line[:1] in ("G", "M"):
-            words = dict((w[0], w[1:]) for w in line.split()[1:] if w[:1] in "XY")
-            if line.startswith(("G0 ", "G1 ")) and words:
-                self.pos = [float(words.get("X", self.pos[0])), float(words.get("Y", self.pos[1]))]
+            tokens = line.split()
+            words = dict((w[0], float(w[1:])) for w in tokens if w[:1] in "XY")
+            if tokens[:2] == ["G10", "L20"]:              # this place becomes the work zero
+                self.wco = [self.pos[0] - words.get("X", 0.0), self.pos[1] - words.get("Y", 0.0)]
+            elif ("G0" in tokens or "G1" in tokens) and words:
+                self.pos = [self.wco[0] + words.get("X", self.pos[0] - self.wco[0]),
+                            self.wco[1] + words.get("Y", self.pos[1] - self.wco[1])]
                 if self.busy_reads:
                     self._busy = self.busy_reads
                     self.state = "Run"

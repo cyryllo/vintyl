@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vintyl VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/cyryllo/vintyl/issues\n"
-"POT-Creation-Date: 2026-12-10 17:49+0100\n"
+"POT-Creation-Date: 2026-12-10 18:01+0100\n"
 "PO-Revision-Date: 2026-11-17 21:27+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -391,6 +391,9 @@ msgstr "Autores"
 msgid "Away"
 msgstr "Distância"
 
+msgid "Away from the front"
+msgstr "Para o fundo"
+
 msgid "Axes"
 msgstr "Eixos"
 
@@ -408,6 +411,9 @@ msgstr "Lâmina"
 
 msgid "Blue"
 msgstr "Azul"
+
+msgid "Board"
+msgstr "Placa"
 
 msgid "Bold"
 msgstr "Negrito"
@@ -541,6 +547,16 @@ msgstr "Comandos"
 
 msgid "Concentric"
 msgstr "Concêntrico"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Connect, home, move the head, set its zero, try the pen"
+msgstr "Conectar, fazer o homing, mover a cabeça, definir o zero, testar a caneta"
+
+#, python-format
+msgid "Connecting to %s…"
+msgstr "Conectando a %s…"
 
 msgid "Connection"
 msgstr "Conexão"
@@ -784,6 +800,9 @@ msgstr "Diferença: recortar as outras formas selecionadas da primeira"
 
 msgid "Direction"
 msgstr "Direção"
+
+msgid "Disconnect"
+msgstr "Desconectar"
 
 msgid "Distance"
 msgstr "Distância"
@@ -1137,6 +1156,9 @@ msgstr "Meio-tom"
 msgid "Hatching"
 msgstr "Hachura"
 
+msgid "Head"
+msgstr "Cabeça"
+
 msgid "Head length (%)"
 msgstr "Comprimento da ponta (%)"
 
@@ -1173,8 +1195,14 @@ msgstr ""
 "peça se soltar enquanto seus furos ainda faltam. Desligado: exatamente a "
 "ordem da lista."
 
+msgid "Home"
+msgstr "Homing"
+
 msgid "Homing is switched off on this board ($22=0)."
 msgstr "O homing está desligado nesta placa ($22=0)."
+
+msgid "Homing…"
+msgstr "Fazendo o homing…"
 
 msgid "Honeycomb"
 msgstr "Colmeia"
@@ -1372,6 +1400,9 @@ msgstr "Dispor junto…"
 
 msgid "Leave out specks under"
 msgstr "Ignorar manchas abaixo de"
+
+msgid "Left"
+msgstr "Esquerda"
 
 msgid "Left edges"
 msgstr "Bordas esquerdas"
@@ -1603,6 +1634,9 @@ msgctxt "tool strip"
 msgid "Nodes"
 msgstr "Nós"
 
+msgid "Not connected"
+msgstr "Não conectada"
+
 msgid "Not now"
 msgstr "Agora não"
 
@@ -1773,6 +1807,9 @@ msgstr ""
 msgid "Orange"
 msgstr "Laranja"
 
+msgid "Out of the alarm without homing ($X). Only when you know where the head is"
+msgstr "Sair do alarme sem homing ($X). Só quando você sabe onde está a cabeça"
+
 msgid "Outer size (mm)"
 msgstr "Tamanho externo (mm)"
 
@@ -1821,12 +1858,18 @@ msgstr "Caneta Bézier"
 msgid "Pen and knife (G-code)"
 msgstr "Caneta e lâmina (G-code)"
 
+msgid "Pen down"
+msgstr "Abaixar caneta"
+
 msgid "Pen path"
 msgstr "Trajeto da caneta"
 
 msgctxt "ribbon"
 msgid "Pen path"
 msgstr "Trajeto"
+
+msgid "Pen up"
+msgstr "Levantar caneta"
 
 msgid "Pen width"
 msgstr "Espessura da caneta"
@@ -1853,6 +1896,12 @@ msgstr "Imagens (%s)"
 
 msgid "Pink"
 msgstr "Rosa"
+
+msgid "Plotter control"
+msgstr "Controle da plotter"
+
+msgid "Plotter control…"
+msgstr "Controle da plotter…"
 
 msgid "Polygon"
 msgstr "Polígono"
@@ -1970,6 +2019,9 @@ msgstr "Restaurar"
 
 msgid "Restore factory settings"
 msgstr "Restaurar as configurações de fábrica"
+
+msgid "Right"
+msgstr "Direita"
 
 msgid "Right edge: how far left from the origin, across the material"
 msgstr ""
@@ -2384,6 +2436,9 @@ msgstr "Começar um projeto vazio"
 msgid "Starting values: check them with the knife test."
 msgstr "Valores iniciais: verifique com o teste da lâmina."
 
+msgid "Step, mm"
+msgstr "Passo, mm"
+
 msgid "Stop"
 msgstr "Parar"
 
@@ -2572,6 +2627,13 @@ msgstr "A força no painel da plotter está baixa, para uma caneta"
 msgid "The gap is the vinyl left between the copies."
 msgstr "O espaçamento é o vinil que fica entre as cópias."
 
+msgid ""
+"The head's place becomes the plotter's zero (G10 L20 P1 X0 Y0): put it "
+"over the corner of the paper where the drawing starts"
+msgstr ""
+"A posição da cabeça vira o zero da plotter (G10 L20 P1 X0 Y0): coloque-a "
+"sobre o canto do papel onde o desenho começa"
+
 msgid "The knife is in the holder"
 msgstr "A lâmina está no porta-lâmina"
 
@@ -2636,6 +2698,9 @@ msgstr ""
 "As peças dispostas tão juntas quanto seus retângulos permitem, a partir "
 "da origem ao longo do material: o pedaço de vinil mais curto possível"
 
+msgid "The pen"
+msgstr "A caneta"
+
 msgid "The pen (not the knife) is in the holder, its tip just above the paper"
 msgstr ""
 "A caneta (não a lâmina) está no porta-lâmina, com a ponta logo acima do "
@@ -2648,8 +2713,19 @@ msgstr ""
 "Os valores da caneta valem quando a ferramenta é a caneta; vazio: como na"
 " janela."
 
+#, python-format
+msgid "The plotter did not do it: %s"
+msgstr "A plotter não fez isso: %s"
+
 msgid "The plotter is not connected."
 msgstr "A plotter não está conectada."
+
+msgid ""
+"The plotter is still doing a command of its control window: try again in "
+"a moment."
+msgstr ""
+"A plotter ainda está executando um comando da janela de controle: tente "
+"de novo daqui a pouco."
 
 msgid ""
 "The plotter's zero (its work origin) is at the corner of the paper where "
@@ -2749,6 +2825,12 @@ msgstr ""
 msgid "To stop the cutter at once: Test (pause) or Reset on its panel."
 msgstr "Para parar a plotter na hora: Test (pausa) ou Reset no painel dela."
 
+msgid "To the limit switches ($H): the machine knows where it is again"
+msgstr "Até os fins de curso ($H): a máquina volta a saber onde está"
+
+msgid "To zero: the pen up, then the head to the plotter's zero"
+msgstr "Ao zero: a caneta sobe, depois a cabeça vai ao zero da plotter"
+
 msgid ""
 "Too shallow: lower the knife further (the plotter's settings). Marks in "
 "the backing: not so far"
@@ -2764,6 +2846,9 @@ msgstr "Ferramentas"
 
 msgid "Top edges"
 msgstr "Bordas superiores"
+
+msgid "Towards the front"
+msgstr "Para a frente"
 
 msgid "Trace a picture"
 msgstr "Vetorizar uma imagem"
@@ -2853,6 +2938,9 @@ msgstr "Unidades"
 
 msgid "Units per mm"
 msgstr "Unidades por mm"
+
+msgid "Unlock"
+msgstr "Desbloquear"
 
 msgid "Unsaved changes"
 msgstr "Alterações não salvas"
@@ -2995,6 +3083,9 @@ msgstr "Largura"
 msgid "Width (mm)"
 msgstr "Largura (mm)"
 
+msgid "With the profile's commands: check the servo's angle or the Z height"
+msgstr "Com os comandos do perfil: confira o ângulo do servo ou a altura Z"
+
 msgid "Worked into the knife's path by Vintyl"
 msgstr "Incluído pelo Vintyl no trajeto da lâmina"
 
@@ -3010,6 +3101,10 @@ msgstr "Falha ao escrever em %s: %s"
 
 msgid "X"
 msgstr "X"
+
+#, python-format
+msgid "X %(x).2f Y %(y).2f mm"
+msgstr "X %(x).2f Y %(y).2f mm"
 
 msgid "X the other way"
 msgstr "X invertido"
@@ -3042,6 +3137,9 @@ msgstr "Você tem o Vintyl mais recente (%s)."
 
 msgid "Your own cutter profile."
 msgstr "O seu próprio perfil de plotter."
+
+msgid "Zero here"
+msgstr "Zero aqui"
 
 msgid "Zigzag"
 msgstr "Zigue-zague"
@@ -3086,6 +3184,9 @@ msgstr "na largura do material, além da largura de recorte de %g mm"
 msgid "across: wider than the cutter"
 msgstr "na largura: mais largo que a plotter"
 
+msgid "alarm"
+msgstr "alarme"
+
 msgid "along: longer than the sheet"
 msgstr "ao longo: mais longo que a folha"
 
@@ -3097,6 +3198,9 @@ msgstr "como na janela"
 
 msgid "as the system"
 msgstr "como o sistema"
+
+msgid "asleep"
+msgstr "dormindo"
 
 msgid "before the origin (along the material)"
 msgstr "antes da origem (ao longo do material)"
@@ -3113,6 +3217,9 @@ msgstr "centímetros"
 msgid "centre"
 msgstr "centro"
 
+msgid "checking G-code"
+msgstr "verificando G-code"
+
 msgid "corner"
 msgstr "canto"
 
@@ -3122,6 +3229,12 @@ msgstr "recorta %g mm"
 
 msgid "design"
 msgstr "projeto"
+
+msgid "door open"
+msgstr "porta aberta"
+
+msgid "drawing"
+msgstr "desenhando"
 
 msgid "everything at once"
 msgstr "tudo de uma vez"
@@ -3146,14 +3259,23 @@ msgstr "do painel"
 msgid "hardware (RTS/CTS)"
 msgstr "hardware (RTS/CTS)"
 
+msgid "held"
+msgstr "pausada"
+
 msgid "high (25%)"
 msgstr "alta (25%)"
 
 msgid "highest (30%)"
 msgstr "máxima (30%)"
 
+msgid "homing"
+msgstr "fazendo homing"
+
 msgid "homing failed: the limit switch was not found"
 msgstr "o homing falhou: o fim de curso não foi encontrado"
+
+msgid "idle"
+msgstr "parada"
 
 msgid "in line"
 msgstr "na linha"
@@ -3184,6 +3306,9 @@ msgstr "milímetros"
 
 msgid "mils (1/1000 inch)"
 msgstr "milésimos (1/1000 polegada)"
+
+msgid "moving"
+msgstr "movendo"
 
 msgid "new project"
 msgstr "novo projeto"

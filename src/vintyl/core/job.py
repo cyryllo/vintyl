@@ -134,6 +134,18 @@ def to_machine(polylines, profile, bounds):
     return out
 
 
+def machine_delta(profile, along, across):
+    """A move of the head by (along, across) mm in material coordinates (x
+    along the material, away from the front; y across it, to the left) as
+    the machine's own (dX, dY): the same swap and turns as to_machine, for
+    a move, not a place (a turned axis just runs the other way)."""
+    if profile.swap_xy:
+        dx, dy = across, along
+    else:
+        dx, dy = along, across
+    return (-dx if profile.invert_x else dx), (-dy if profile.invert_y else dy)
+
+
 def move_seconds(mm, speed_mm_s, accel_mm_s2):
     """Seconds for one straight move that starts and ends at rest: up to
     speed, on, and down again; a short one never gets to the speed."""

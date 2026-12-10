@@ -111,6 +111,8 @@ class Grbl:
         self.state = ""               # "Idle", "Alarm", "Hold:0", ...
         self.log = []                 # the last lines both ways, for the diagnostic report
         self.lifted = None            # after a halt: was the pen lifted
+        self.position = None          # (x, y) of the head from its work zero, mm (the last status report)
+        self._wco = (0.0, 0.0)        # the work zero in machine coordinates (GRBL says it now and then)
         self._buffer = b""
 
     def use_profile(self, profile):
@@ -267,7 +269,24 @@ class Grbl:
         parts = line.strip("<>").split("|")
         fields = dict(p.split(":", 1) for p in parts[1:] if ":" in p)
         self.state = parts[0]
+        self._position(fields)
         return parts[0], fields
+
+    def _position(self, fields):
+        """The head's place from work zero: WPos, or MPos less the last WCO."""
+        def xy(text):
+            try:
+                v = [float(n) for n in text.split(",")]
+                return v[0], v[1]
+            except (ValueError, IndexError):
+                return None
+        if "WCO" in fields and xy(fields["WCO"]):
+            self._wco = xy(fields["WCO"])
+        if "WPos" in fields and xy(fields["WPos"]):
+            self.position = xy(fields["WPos"])
+        elif "MPos" in fields and xy(fields["MPos"]):
+            mx, my = xy(fields["MPos"])
+            self.position = (mx - self._wco[0], my - self._wco[1])
 
     # ---- a job ---------------------------------------------------------------------------
     def stream(self, lines, progress=None, stop=None):
@@ -398,4 +417,22 @@ class Grbl:
 
     def jog(self, dx, dy, feed_mm_min):
         """Move the head by (dx, dy) mm of the board's own axes."""
-        self.command("$J=G91 G21 X%.3f Y%.3f F%.0f" % (dx, dy, feed_mm_min))
+        # + 0.0: no "-0.000" for an axis that does not move (a turned axis gives -0.0)
+        self.command("$J=G91 G21 X%.3f Y%.3f F%.0f" % (dx + 0.0, dy + 0.0, feed_mm_min))
+
+    def zero_here(self):
+        """The head's place becomes the work zero (X and Y; G54, kept by the board)."""
+        self.command("G10 L20 P1 X0 Y0")
+        self.position = (0.0, 0.0)
+
+    def to_zero(self):
+        """The pen up, then the head to the work zero."""
+        for line in self.tool_up:
+            self.command(line)
+        self.command("G90 G0 X0 Y0")
+
+    def tool(self, commands):
+        """Send the pen's commands (the profile's tool_up or tool_down), one a line."""
+        for line in commands.splitlines():
+            if _clean(line):
+                self.command(_clean(line))
