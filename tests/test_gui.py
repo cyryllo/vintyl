@@ -321,6 +321,16 @@ def test_start_cuts_exactly_the_job(win, svg_file, tmp_path, messages):
     assert messages == []
 
 
+def test_gcode_boards_are_not_sent_to_yet_but_their_file_is_saved(win, svg_file, tmp_path, messages):
+    win.profile_box.setCurrentIndex(win.profile_names.index("grbl-servo"))
+    win.import_svg(svg_file)
+    assert win.start() is None and win.knife_test() is None
+    assert len(messages) == 2 and "Universal G-code Sender" in messages[0]
+    path = win.save_cutter_file(str(tmp_path / "out.gcode"))
+    assert (tmp_path / "out.gcode").read_text() == win.build().text
+    assert path.endswith(".gcode") and "G1 X" in win.build().text
+
+
 def test_stop_lifts_and_says_how_to_stop_the_cutter(win, svg_file, tmp_path, messages):
     reader = _cut_to_fifo(win, svg_file, tmp_path)
     w = win.start()
@@ -1277,6 +1287,19 @@ def test_a_new_cutter_appears_in_the_list_and_can_be_deleted(win):
     dlg.delete()
     win.reload_profiles(dlg.chosen or None)
     assert "VEVOR KI-720A (mine)" not in [win.profile_entries[i]["profile"].name for i in win.profile_names]
+
+
+def test_the_settings_window_keeps_a_gcode_plotter_gcode(win):
+    """Saved from its settings window, a GRBL plotter stays G-code with its pen commands."""
+    from vintyl.gui.profile_editor import ProfileEditor
+    dlg = ProfileEditor(win.profile_entries["grbl-servo"], win)
+    assert dlg.language.currentData() == "gcode"
+    dlg.save()
+    win.reload_profiles(dlg.chosen)
+    p = win.profile
+    assert p.language == "gcode" and p.tool_down == "M3 S90" and p.tool_delay_s == pytest.approx(0.2)
+    dlg = ProfileEditor(win.profile_entries["grbl-servo"], win)
+    dlg.restore()
 
 
 def test_the_machine_line_says_when_the_port_is_missing(win, tmp_path):

@@ -1,0 +1,43 @@
+# A pen plotter on a GRBL board (Arduino with a CNC shield, or the like),
+# the pen lifted by a hobby servo on the spindle (PWM) output: the GRBL
+# forks for pen plotters (grbl-servo, Grbl_Pen_Servo) turn M3 S<angle>
+# into the servo's position. NOT CHECKED ON A MACHINE YET: every value
+# below is a start; set yours in the plotter's settings.
+#
+# DANGER on a laser: on a GRBL laser board M3 S… switches the LASER ON.
+# Use this profile only on a board with a servo on that output.
+#
+# Set on the board: laser mode off ($32=0), else the pen does not lift
+# between strokes.
+#
+# The bed seen from the front: GRBL's origin at the front left, X to the
+# right, Y away from you. Vintyl's origin is at the front right, its x
+# away from you, its y to the left: so the axes are swapped and X turned
+# round within the width (the width = X travel, the length = Y travel).
+# Put the work origin (zero) at the front left corner of the paper.
+
+name = "GRBL plotter, pen on a servo (M3/M5)"
+
+width_mm = 297.0          # SET YOURS: X travel
+length_mm = 210.0         # SET YOURS: Y travel
+
+connection = "serial"
+port = "/dev/ttyUSB0"     # CH340 boards; /dev/ttyACM0 for an Arduino Uno
+baud = 115200             # GRBL's
+flow = "none"
+
+language = "gcode"
+tool_up = "M5"            # check: some forks lift with M3 S0
+tool_down = "M3 S90"      # check: the angle S depends on the fork and the servo
+tool_delay_s = 0.2        # check: time for the servo to get there
+
+swap_xy = true
+invert_x = true
+invert_y = false
+
+knife_offset_mm = 0.0     # a pen
+overcut_mm = 0.0
+
+speed_cm_s = 5.0          # 3000 mm/min, check
+accel_mm_s2 = 1000.0      # check: GRBL's $120 / $121
+lift_s = 0.05

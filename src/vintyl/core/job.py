@@ -14,7 +14,7 @@ Steps, in this order:
     7. axes:    material coordinates -> the cutter's own axes (profile)
     8. units:   millimetres -> whole machine units
     9. safety:  no negative coordinate reaches the cutter
-   10. encode:  HPGL / DMPL text, knife always up before every travel
+   10. encode:  HPGL / DMPL / G-code text, knife always up before every travel
 
 Overcut comes BEFORE the knife compensation: compensated, a closed shape
 no longer ends exactly where it starts, and Inkcut, which does it the
@@ -42,7 +42,7 @@ class JobError(ValueError):
 @dataclass
 class Job:
     text: str                 # the commands, exactly as they go to the cutter
-    extension: str            # ".hpgl" / ".dmpl"
+    extension: str            # ".hpgl" / ".dmpl" / ".gcode"
     bounds_mm: tuple          # (xmin, xmax, ymin, ymax) in material coordinates
     cut_mm: float             # knife down
     travel_mm: float          # knife up, from the origin and back
@@ -147,13 +147,14 @@ def move_seconds(mm, speed_mm_s, accel_mm_s2):
 def estimate_seconds(moves_mm, lifts, profile):
     """How long the cutter takes: every move (mm) from rest to rest at the
     profile's speed and acceleration, plus lift_s for each lift and each
-    lowering of the tool. None when the speed is not known. The length
+    lowering of the tool (and G-code's pause after each, tool_delay_s). None when the speed is not known. The length
     divided by the speed is far too little for a traced picture: its paths
     are thousands of pieces a fraction of a mm long."""
     if not profile.speed_cm_s:
         return None
     speed = profile.speed_cm_s * 10.0
-    return sum(move_seconds(mm, speed, profile.accel_mm_s2) for mm in moves_mm) + lifts * profile.lift_s
+    lift = profile.lift_s + (profile.tool_delay_s if profile.language == "gcode" else 0.0)
+    return sum(move_seconds(mm, speed, profile.accel_mm_s2) for mm in moves_mm) + lifts * lift
 
 
 def hms(seconds):

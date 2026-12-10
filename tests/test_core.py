@@ -228,10 +228,81 @@ def test_save_writes_exactly_the_commands(tmp_path):
     assert job.extension == ".hpgl"
 
 
+# ---- G-code (GRBL, FluidNC) ------------------------------------------------------
+
+def gcode_profile(**changes):
+    values = dict(name="plotter", width_mm=100, length_mm=100, language="gcode", tool_up="M5",
+                  tool_down="M3 S90", tool_delay_s=0.2, speed_cm_s=5)
+    values.update(changes)
+    return Profile(**values).validate()
+
+
+def test_gcode_lifts_lowers_and_draws_in_mm():
+    job = build_job([[(10, 10), (30, 10), (30, 30.5)]], gcode_profile())
+    assert job.extension == ".gcode"
+    assert job.text.splitlines() == [
+        "G21", "G90", "M5", "G4 P0.2",               # the pen up before anything moves
+        "G0 X10 Y10",
+        "M3 S90", "G4 P0.2",
+        "G1 X30 Y10 F3000",                          # 5 cm/s = 3000 mm/min
+        "G1 X30 Y30.5",
+        "M5", "G4 P0.2",                             # up where it stands, then home
+        "G0 X0 Y0"]
+
+
+def test_gcode_feed_again_after_every_lowering():
+    """A Z axis lowering sets its own F: the drawing must set its own again."""
+    p = gcode_profile(tool_up="G0 Z5", tool_down="G1 Z0 F1000", tool_delay_s=0)
+    lines = build_job([[(10, 10), (20, 10)], [(40, 10), (50, 10)]], p).text.splitlines()
+    assert lines.count("G1 Z0 F1000") == 2
+    assert [l for l in lines if l.startswith("G1 X")] == ["G1 X20 Y10 F3000", "G1 X50 Y10 F3000"]
+    assert "G4" not in " ".join(lines)
+    assert lines.count("G0 Z5") == 3                 # at the start, after each path
+
+
+def test_gcode_start_and_end_commands_and_micrometres():
+    p = gcode_profile(gcode_start="G92 X0 Y0\n\n", gcode_end="M2", tool_delay_s=0)
+    lines = build_job([[(0.0004, 1.2346), (2, 3)]], p).text.splitlines()
+    assert lines[:4] == ["G21", "G90", "G92 X0 Y0", "M5"]
+    assert "G0 X0 Y1.235" in lines and lines[-2:] == ["G0 X0 Y0", "M2"]
+
+
+def test_gcode_axes_of_a_bed_with_the_origin_at_the_front_left():
+    """The built-in plotters: the board's X runs right along the front, Y
+    away; Vintyl's origin is at the front right. A point 10 mm from the
+    right edge, 20 mm away from the front is X = width - 10, Y = 20."""
+    p = prof.load_builtin("grbl-servo")
+    text = build_job([[(20, 10), (25, 10)]], p).text
+    assert "G0 X%s Y20\n" % ("%g" % (p.width_mm - 10)) in text
+
+
+def test_gcode_needs_a_way_up_and_down_and_a_speed():
+    with pytest.raises(ProfileError, match="tool_up and tool_down"):
+        gcode_profile(tool_up="")
+    with pytest.raises(ProfileError, match="speed_cm_s"):
+        gcode_profile(speed_cm_s=None)
+    with pytest.raises(ProfileError, match="tool_down must be G-code"):
+        gcode_profile(tool_down="M3 S90 (down?)")     # ? would be a status request on GRBL
+    Profile(name="x", tool_up="").validate()          # HPGL needs none of it
+
+
+def test_gcode_time_counts_the_pause_after_each_lift():
+    a = build_job([[(10, 10), (20, 10)]], gcode_profile(tool_delay_s=0)).seconds
+    b = build_job([[(10, 10), (20, 10)]], gcode_profile(tool_delay_s=0.5)).seconds
+    assert b - a == pytest.approx(2 * 0.5)
+
+
+def test_gcode_profile_with_several_lines_round_trip(tmp_path):
+    p = gcode_profile(gcode_start="$H\nG10 L20 P1 X0 Y0", tool_down="M3 S90\nG4 P0.1")
+    path = tmp_path / "g.toml"
+    prof.save(p, path)
+    assert prof.load(path) == p
+
+
 # ---- profiles ----------------------------------------------------------------------
 
 def test_builtin_profiles_load():
-    assert prof.builtin_names() == ["seiki-sk-870t", "vevor-870", "vevor-ki-375a", "xili-usb"]
+    assert prof.builtin_names() == ["grbl-servo", "grbl-z", "seiki-sk-870t", "vevor-870", "vevor-ki-375a", "xili-usb"]
     sk = prof.load_builtin("seiki-sk-870t")
     assert sk.width_mm == 780.0 and sk.language == "hpgl" and sk.units_per_mm == 40.0
     assert prof.load_builtin("vevor-ki-375a").width_mm == 285.0

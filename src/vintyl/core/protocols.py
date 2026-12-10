@@ -1,5 +1,5 @@
 """
-Cutter command languages: HPGL and DMPL.
+Cutter command languages: HPGL, DMPL and G-code (GRBL, FluidNC).
 
 An encoder turns moves in whole machine units into the text the cutter
 reads. It knows nothing about millimetres or the working area; job.py does
@@ -12,7 +12,7 @@ CutScape (jetpax). No code was copied from them.
 Copyright (C) 2026 Vintyl contributors
 Licensed under the GNU General Public License v3 or later. See LICENSE.
 """
-from .profile import ProfileError
+from .profile import ProfileError, gcode_lines
 
 
 def _num(v):
@@ -116,7 +116,86 @@ class DMPL(Encoder):
         return "U%d,%d U0,0 " % (x, y)
 
 
-ENCODERS = {"hpgl": HPGL, "dmpl": DMPL}
+class GCode(Encoder):
+    """G-code for plotters on a GRBL or FluidNC board (sent in step 3, saved
+    as a file now): millimetres, absolute (G21 G90), travels G0, drawing G1
+    at the profile's speed as F in mm/min.
+
+    The pen (or the knife) goes up and down with the profile's own commands
+    (tool_up, tool_down: a servo on the spindle output, the Z axis, a
+    solenoid), each followed by a pause G4 P<seconds> when tool_delay_s is
+    set. F is written on the first G1 after every lowering: a tool_down such
+    as "G1 Z0 F1000" sets its own feed, which would stay for the drawing.
+
+    Coordinates come in micrometres (units_per_mm 1000, whatever the
+    profile's units say) and are written as mm with up to 3 decimals.
+
+    The encoder keeps where the tool is and whether it is down, so a lift
+    where it stands (job.py lifts before every travel) gives no empty move.
+    """
+    extension = ".gcode"
+
+    def __init__(self, profile):
+        super().__init__(profile)
+        self._down = None            # not known yet: the first move says
+        self._pos = None
+        self._feed_due = True
+
+    @property
+    def units_per_mm(self):
+        return 1000.0
+
+    @staticmethod
+    def _mm(v):
+        text = "%d.%03d" % divmod(int(v), 1000) if v >= 0 else "-" + GCode._mm(-v)
+        return text.rstrip("0").rstrip(".")
+
+    def _lines(self, lines):
+        return "".join(line + "\n" for line in lines)
+
+    def _tool(self, down):
+        p = self.profile
+        lines = gcode_lines(p.tool_down if down else p.tool_up)
+        if p.tool_delay_s > 0:
+            lines.append("G4 P%s" % _num_g(p.tool_delay_s))
+        self._down = down
+        if down:
+            self._feed_due = True
+        return self._lines(lines)
+
+    def begin(self):
+        # the tool up first of all: a pen left down would draw the first travel
+        return self._lines(["G21", "G90"] + gcode_lines(self.profile.gcode_start)) + self._tool(False)
+
+    def move(self, x, y, down):
+        out = ""
+        if down != self._down:
+            out += self._tool(down)
+        if (x, y) == self._pos:
+            return out
+        self._pos = (x, y)
+        if not down:
+            return out + "G0 X%s Y%s\n" % (self._mm(x), self._mm(y))
+        line = "G1 X%s Y%s" % (self._mm(x), self._mm(y))
+        if self._feed_due:
+            line += " F%s" % _num_g(self.profile.speed_cm_s * 600.0)
+            self._feed_due = False
+        return out + line + "\n"
+
+    def end(self, x, y):
+        out = self.move(x, y, False)            # up where it stands, then home
+        if self._pos != (0, 0):
+            out += "G0 X0 Y0\n"
+            self._pos = (0, 0)
+        return out + self._lines(gcode_lines(self.profile.gcode_end))
+
+
+def _num_g(v):
+    """A G-code number: no needless decimals (3000, 0.25)."""
+    return ("%.3f" % float(v)).rstrip("0").rstrip(".")
+
+
+ENCODERS = {"hpgl": HPGL, "dmpl": DMPL, "gcode": GCode}
 
 
 def encoder_for(profile):

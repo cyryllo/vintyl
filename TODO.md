@@ -16,26 +16,33 @@ Lista roboczych zadań Vintyla. Zrobione rzeczy przechodzą do
 - [ ] **Dopracowanie kolorów (0.9).** Uwagi po testach właściciela, gdy
   będzie na nie czas.
 
-## Wersja 1.x
+## W toku: plotery na GRBL / FluidNC (od 10.12.2026)
 
-- [ ] **Plotery rysujące na GRBL / FluidNC** (wiele domowych ploterów z
-  pisakiem: USB-serial, G-code). Pisak podnosi się na trzy sposoby, każdy
-  do ustawienia w profilu plotera:
-  1. **serwo**: w GRBL zwykle przez wyjście PWM wrzeciona, `M3 S…` /
-     `M5` (forki grbl-servo, Grbl_Pen_Servo; tryb lasera `$32=0`, bo
-     inaczej pisak nie podnosi się między kreskami); w FluidNC wyjście
-     `rc_servo` sterowane osią Z;
-  2. **silnik krokowy na osi Z**: `G0 Z…` w górę, `G1 Z… F…` w dół;
-  3. **elektromagnes wł./wył.**: `M3` / `M5` (albo `M7` / `M8`).
-  Do zrobienia: język G-code w profilu z wyborem sposobu (polecenia
-  „podnieś” i „opuść” do wpisania, krótkie `G4 P…` po każdej zmianie, bo
-  serwo potrzebuje chwili), prędkość w mm/min (`F`), wysyłanie z
-  czekaniem na `ok` (bufor odbioru GRBL ok. 128 bajtów, liczenie znaków),
-  Stop przez `!` (wstrzymanie) i Ctrl-X (reset), stan przez `?`, bazowanie
-  `$H` tam, gdzie są krańcówki. Źródła: gnea/grbl
-  `doc/markdown/interface.md` (protokół), dokumentacja FluidNC (sprawdzić
-  klucze `rc_servo` / `solenoid`), vankesteren/grbl-servo,
-  bdring/Grbl_Pen_Servo. Bez takiej maszyny: testy z udawanym GRBL.
+Plotery z pisakiem (i nożem wleczonym) na płytach GRBL i FluidNC, G-code.
+Decyzje właściciela: **tylko USB, nic po Wi-Fi**. Kod połączenia z Kerfly
+(`kerfly/core/grbl.py`, gałąź 2.0 na GitHubie; sprawdzony na laserze
+GRBL 19.11.2026). Testy: właściciel ma ploter GRBL z laserem (może dorobić
+serwo z pisakiem; uwaga: `M3 S…` zapala laser), znajomy ma ploter z
+pisakiem.
+
+- [x] **1. Koder G-code i plik `.gcode`.** Pola profilu `tool_up`,
+  `tool_down`, `tool_delay_s`, `gcode_start`, `gcode_end`; dwa wbudowane
+  profile (serwo M3/M5, oś Z); Start i test noża mówią, że wysyłanie
+  będzie później.
+- [ ] **2. Połączenie** (`core/grbl.py` z Kerfly): powitanie Grbl/FluidNC,
+  `$$`, ostrzeżenie o `$32=1` przy serwie na wyjściu wrzeciona, błędy i
+  alarmy po ludzku, udawana płyta do testów (Kerfly `tests/fakes.py`).
+- [ ] **3. Start i Stop**: liczenie znaków (bufor 127 B), postęp tego, co
+  płyta zrobiła, czekanie na `Idle` przed kolejnym kolorem; Stop: `!`,
+  Ctrl-X, pisak w górę. Usunąć blokadę z kroku 1.
+- [ ] **4. Okno ustawień plotera**: sekcja „Pisak / nóż” z wzorami
+  (serwo, oś Z, elektromagnes, własne), pola HPGL/DMPL schowane;
+  przycisk „Zapisz .hpgl” według języka („.gcode”).
+- [ ] **5. Sterowanie maszyną**: Połącz, Bazuj `$H`, Odblokuj `$X`, jog,
+  „Zero tutaj” (`G10 L20 P1 X0 Y0`), próba pisaka.
+- [ ] **6.** Dokumentacja (README, instrukcja EN/PL, strona), wydanie
+  0.9.7. Sprawdzić klucze FluidNC `rc_servo` / `solenoid` (wiki.fluidnc.com
+  było 10.12 nieosiągalne).
 
 ## Bardzo później: kolejne style obrazu
 

@@ -57,7 +57,7 @@ def _checks():
         out = []
         for n in profile.builtin_names():
             job = build_job([square], profile.load_builtin(n))
-            if "PD" not in job.text and "D" not in job.text:
+            if not any(word in job.text for word in ("PD", "D", "G1 X")):
                 raise RuntimeError("no cutting moves for %s" % n)
             out.append("%s %d bytes" % (n, len(job.text)))
         return "; ".join(out)

@@ -1,0 +1,41 @@
+# A plotter on a GRBL or FluidNC board, the pen (or a drag knife) moved up
+# and down by the Z axis: a stepper on Z, or on FluidNC an rc_servo or a
+# solenoid set up as the Z axis's motor (then G0 Z moves the servo or
+# switches the solenoid). NOT CHECKED ON A MACHINE YET: every value below
+# is a start; set yours in the plotter's settings.
+#
+# A knife on Z: lower it to the cutting depth (a negative Z) with a slow
+# G1, and set the knife offset and overcut as for a vinyl cutter.
+#
+# The bed seen from the front: the board's origin at the front left, X to
+# the right, Y away from you. Vintyl's origin is at the front right, its x
+# away from you, its y to the left: so the axes are swapped and X turned
+# round within the width (the width = X travel, the length = Y travel).
+# Put the work origin (zero, Z too) at the front left corner of the paper,
+# the pen just touching it.
+
+name = "GRBL / FluidNC plotter, pen on the Z axis"
+
+width_mm = 297.0          # SET YOURS: X travel
+length_mm = 210.0         # SET YOURS: Y travel
+
+connection = "serial"
+port = "/dev/ttyUSB0"     # /dev/ttyACM0 for some boards
+baud = 115200             # GRBL's and FluidNC's
+flow = "none"
+
+language = "gcode"
+tool_up = "G0 Z5"         # check: 5 mm above the paper
+tool_down = "G1 Z0 F1000" # check: Z0 = touching the paper
+tool_delay_s = 0.0        # a servo or a solenoid on Z: about 0.2
+
+swap_xy = true
+invert_x = true
+invert_y = false
+
+knife_offset_mm = 0.0     # a pen
+overcut_mm = 0.0
+
+speed_cm_s = 5.0          # 3000 mm/min, check
+accel_mm_s2 = 1000.0      # check: $120 / $121 (FluidNC: acceleration_mm_per_sec2)
+lift_s = 0.1

@@ -1787,7 +1787,9 @@ class MainWindow(QMainWindow):
         self.profile_names = [e["id"] for e in entries]
         want = select if select in self.profile_entries else self.profile_box.currentData()
         if want not in self.profile_entries:
-            want = self.profile_names[0]
+            # the first start: a vinyl cutter (the list is by name, and the
+            # GRBL plotters come first in it)
+            want = "seiki-sk-870t" if "seiki-sk-870t" in self.profile_entries else self.profile_names[0]
         self.profile_box.blockSignals(True)
         self.profile_box.clear()
         for e in entries:
@@ -4272,9 +4274,20 @@ class MainWindow(QMainWindow):
         return paths[0]
 
     # ---- sending ---------------------------------------------------------------------------
+    def _gcode_not_yet(self, title):
+        """G-code boards (GRBL, FluidNC) cannot be sent to yet: say so and
+        return True. Their file can be saved and sent with another program."""
+        if self.profile.language != "gcode":
+            return False
+        widgets.warn(self, title, _("Sending to GRBL and FluidNC boards is not ready yet. Save the .gcode file "
+                                    "and send it with another program, e.g. Universal G-code Sender."))
+        return True
+
     def start(self):
         """Start: cut the design, after a check list. (Saving the cutter file
         without cutting is the Save button.)"""
+        if self._gcode_not_yet(_("Start")):
+            return None
         try:
             jobs = self.layer_jobs()
         except (JobError, ProfileError) as e:
@@ -4581,6 +4594,8 @@ class MainWindow(QMainWindow):
     def knife_test(self, material=None):
         """Cut the knife test (after a check list): the triangle must peel off
         cleanly and the backing must stay whole. Returns the sending (or None)."""
+        if self._gcode_not_yet(_("Knife test")):
+            return None
         try:
             job = self.knife_test_job(material)
         except (JobError, ProfileError) as e:

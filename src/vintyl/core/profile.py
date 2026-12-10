@@ -19,7 +19,7 @@ import tomllib
 from dataclasses import dataclass, fields
 from importlib import resources
 
-LANGUAGES = ("hpgl", "dmpl")
+LANGUAGES = ("hpgl", "dmpl", "gcode")
 DMPL_MODES = (1, 3)
 FLOW_CONTROLS = ("none", "rtscts", "xonxoff")
 CONNECTIONS = ("serial", "usb-printer")
@@ -45,7 +45,7 @@ class Profile:
     flow: str = "none"               # none / rtscts / xonxoff
 
     # command language
-    language: str = "hpgl"           # hpgl / dmpl
+    language: str = "hpgl"           # hpgl / dmpl / gcode (GRBL, FluidNC)
     dmpl_mode: int = 3               # only for dmpl
     units_per_mm: float = 40.0       # HPGL: 40 (0.025 mm); DMPL mode 1 always uses 1000 per inch
 
@@ -77,6 +77,18 @@ class Profile:
     # (length / speed alone said 0.8 min).
     accel_mm_s2: float = 6000.0
     lift_s: float = 0.09             # one lift or one lowering
+
+    # G-code only (GRBL, FluidNC): how the pen (or the knife) goes up and down.
+    # One or more commands, one per line, e.g. "M5" / "M3 S90" (a servo on the
+    # spindle output), "G0 Z5" / "G1 Z0 F1000" (the Z axis: a stepper, or
+    # FluidNC's rc_servo or solenoid on Z). tool_delay_s: a pause (G4) after
+    # each, a servo needs a moment to get there. gcode_start / gcode_end: sent
+    # before the first move and after the travel home.
+    tool_up: str = ""
+    tool_down: str = ""
+    tool_delay_s: float = 0.0
+    gcode_start: str = ""
+    gcode_end: str = ""
 
     # sending (used from step 2 of the plan on)
     chunk_bytes: int = 64
@@ -115,6 +127,17 @@ class Profile:
         need(isinstance(self.chunk_bytes, int) and self.chunk_bytes > 0, "chunk_bytes must be a whole number above 0")
         need(self.pacing in PACINGS, "pacing must be one of: " + ", ".join(PACINGS))
         need(_number(self.lookahead_s) and self.lookahead_s >= 0, "lookahead_s must be 0 or more")
+        need(_number(self.tool_delay_s) and 0 <= self.tool_delay_s <= 10, "tool_delay_s must be from 0 to 10")
+        for key in ("tool_up", "tool_down", "gcode_start", "gcode_end"):
+            v = getattr(self, key)
+            need(isinstance(v, str) and _gcode_text(v), key + " must be G-code: plain ASCII, without ? ! ~ "
+                 "(GRBL takes them as commands at once)")
+        if self.language == "gcode":
+            # never draw across the paper: a pen that cannot be lifted is not a plotter
+            need(isinstance(self.tool_up, str) and self.tool_up.strip()
+                 and isinstance(self.tool_down, str) and self.tool_down.strip(),
+                 "G-code needs tool_up and tool_down (how the pen goes up and down)")
+            need(self.speed_cm_s is not None, "G-code needs speed_cm_s (the feed rate F is sent with every path)")
         if problems:
             raise ProfileError("Profile \"%s\": %s." % (self.name, "; ".join(problems)))
         return self
@@ -123,6 +146,18 @@ class Profile:
 def _number(v):
     # bool is an int in Python, but "true" is never a valid size
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _gcode_text(text):
+    """G-code the board can take: printable ASCII lines, none of GRBL's
+    real-time characters (?, !, ~ act the moment they arrive, even inside
+    a comment)."""
+    return isinstance(text, str) and all((32 <= ord(c) < 127 or c == "\n") and c not in "?!~" for c in text)
+
+
+def gcode_lines(text):
+    """The commands of a G-code field, one per line, blank lines left out."""
+    return [line.strip() for line in (text or "").splitlines() if line.strip()]
 
 
 def _positive(v):
@@ -188,7 +223,7 @@ def to_toml(profile):
         elif isinstance(v, (int, float)):
             text = repr(v)
         else:
-            text = '"%s"' % str(v).replace("\\", "\\\\").replace('"', '\\"')
+            text = '"%s"' % str(v).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
         lines.append("%s = %s" % (key, text))
     return "\n".join(lines) + "\n"
 

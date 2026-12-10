@@ -217,6 +217,7 @@ class ProfileEditor(QDialog):
         self.language = QComboBox()
         self.language.addItem("HPGL", "hpgl")
         self.language.addItem("DMPL", "dmpl")
+        self.language.addItem("G-code (GRBL, FluidNC)", "gcode")
         self.dmpl_mode = QComboBox()
         for m in profiles.DMPL_MODES:
             self.dmpl_mode.addItem(str(m), m)

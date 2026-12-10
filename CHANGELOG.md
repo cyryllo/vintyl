@@ -2,6 +2,15 @@
 
 ## Next
 
+**Plotters on GRBL and FluidNC (being built)**
+- A new command language, G-code, for pen plotters (and drag knives) on GRBL and FluidNC boards: millimetres,
+  G0 travels, G1 drawing at the speed as F (mm/min); the pen goes up and down with the profile's own commands
+  (a servo on the spindle output: M5 / M3 S…; the Z axis: G0 Z5 / G1 Z0 F…; a solenoid), each followed by a
+  pause (G4) for the servo. Commands at the start and at the end of a job may be added.
+- Two built-in profiles to start from: "GRBL plotter, pen on a servo (M3/M5)" and "GRBL / FluidNC plotter,
+  pen on the Z axis" (not checked on a machine yet). Save writes a .gcode file; sending to the board comes
+  next.
+
 **Pictures**
 - A sketch's shading can be a fill pattern (lines, cross-hatch, waves, zigzag, circles, honeycomb, diamonds,
   bricks) over all the dark areas, besides the hatching by darkness.
