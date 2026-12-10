@@ -24,15 +24,15 @@ description: Vintyl is free software to cut and draw with vinyl cutters on Linux
 
 <div class="shot"><a href="{{ img }}main-window.png"><img src="{{ img }}main-window.png" alt="Vintyl's window: a circle, a star, a text and a heart with a pattern of stars on a 780 mm cutter's sheet"></a></div>
 
-<p class="lead">Vintyl runs the popular, inexpensive <strong>drag-knife vinyl cutters</strong> (VEVOR, Seiki and the many models built on the same control board) that come with Windows-only software such as SignMaster. Draw a design or open a file, see it on the sheet as the material lies in the cutter, check the force and speed, and cut it with the knife or draw it with a pen, straight from the window.</p>
+<p class="lead">Vintyl runs the popular, inexpensive <strong>drag-knife vinyl cutters</strong> (VEVOR, Seiki and the many models built on the same control board) that come with Windows-only software such as SignMaster. Draw a design or open a file, see it on the sheet as the material lies in the cutter, check the force and speed, and cut it with the knife or draw it with a pen, straight from the window. New in 0.9.7: <strong>pen plotters on GRBL and FluidNC boards</strong>.</p>
 
-> **Version 0.9.6, ready for use.** Tested and cutting cleanly on the
+> **Version 0.9.7, ready for use.** Tested and cutting cleanly on the
 > **VEVOR KI-375A** and the **Seiki SK-870T**. Small glitches in the
 > interface may still turn up: please
 > [report them]({{ site.repo }}/issues/new/choose).
 
 <div class="stats">
-  <div><strong>4</strong><span>cutter profiles ready</span></div>
+  <div><strong>6</strong><span>cutter and plotter profiles ready</span></div>
   <div><strong>7</strong><span>materials for the knife and the pen</span></div>
   <div><strong>8</strong><span>ready shapes, and QR codes</span></div>
   <div><strong>9</strong><span>fill patterns for pens</span></div>
@@ -120,6 +120,19 @@ description: Vintyl is free software to cut and draw with vinyl cutters on Linux
   </div>
 </div>
 
+<div class="showcase">
+  <div class="shot-col small"><a href="{{ img }}plotter-control.png"><img loading="lazy" src="{{ img }}plotter-control.png" alt="Plotter control: connect, home, the arrows, zero here, the pen up and down"></a></div>
+  <div class="text-col">
+    <h3>Pen plotters on GRBL and FluidNC (new)</h3>
+    <ul>
+      <li>G-code over USB to a GRBL or FluidNC board; the pen lifted by a servo, the Z axis, a solenoid or your own commands.</li>
+      <li>Plotter control: connect, home, unlock, move the head with arrows, set its zero, try the pen.</li>
+      <li>Start waits for the board; Stop stops it at once and lifts the pen; colours wait until the plotter has finished.</li>
+      <li>New in 0.9.7 and not yet tried on such a machine: <a href="{{ '/guide.html#grbl' | relative_url }}">how to start</a>.</li>
+    </ul>
+  </div>
+</div>
+
 ## Cutters
 
 | Cutter | Connects as | Status |
@@ -129,6 +142,7 @@ description: Vintyl is free software to cut and draw with vinyl cutters on Linux
 | VEVOR 870 mm (cuts 780 mm) | USB printer, HPGL | profile ready (the same board as the two above) |
 | other VEVOR, Seiki and similar clones with the same board | USB printer, HPGL | "VEVOR / Seiki, other model": set its cutting width; it should work the same |
 | other HPGL or DMPL drag-knife cutters | USB printer or serial port | add a profile of your own |
+| pen plotters on a GRBL or FluidNC board | serial port (USB), G-code | **new, not yet tried on a machine**: two profiles to start from |
 
 Vintyl has so far been used with these cutters in their **USB printer**
 mode. Their second mode, **Virtual COM** (a serial port, another driver), is
@@ -136,6 +150,11 @@ prepared in the profiles (port, baud rate, flow control) but has not been
 tried on a cutter yet. Force and speed are set on the cutter's panel: these
 cutters take them from there; Vintyl shows the material's values before
 Start.
+
+A GRBL or FluidNC plotter gets its speed with the job and stops at once
+with Stop. **On a laser engraver's board M3 switches the laser on**: the
+servo profile is only for a board with a pen servo on that output (see the
+[user guide]({{ '/guide.html#grbl' | relative_url }})).
 
 <a id="download"></a>
 

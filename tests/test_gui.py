@@ -440,6 +440,20 @@ def test_plotter_control_connects_moves_the_head_sets_zero_and_tries_the_pen(win
     assert board.closed and dlg.state.text() == "Not connected"
 
 
+def test_plotter_control_buttons_are_free_once_the_answer_is_handled(win, svg_file, monkeypatch, messages):
+    """The answer comes while the command's thread is still finishing: the
+    buttons must not wait for the thread (they stayed grey between polls)."""
+    board, opened = _plotter(win, svg_file, monkeypatch)
+    dlg = win.plotter_control(show=False)
+    dlg.toggle_connection()
+    _wait_task(dlg)
+    dlg._working = True
+    dlg.update_state()
+    assert not dlg.arrows["up"].isEnabled()
+    dlg._done(True, "", True)                         # as the answer arrives, the thread perhaps still running
+    assert dlg.arrows["up"].isEnabled() and not dlg.busy()
+
+
 def test_plotter_control_unlocks_and_homes_a_board_in_alarm(win, svg_file, monkeypatch, messages):
     board, opened = _plotter(win, svg_file, monkeypatch, state="Alarm")
     dlg = win.plotter_control(show=False)

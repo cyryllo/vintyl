@@ -1,35 +1,32 @@
 # Changes
 
-## Next
+## 0.9.7
 
-**Plotters on GRBL and FluidNC (being built)**
-- A new command language, G-code, for pen plotters (and drag knives) on GRBL and FluidNC boards: millimetres,
-  G0 travels, G1 drawing at the speed as F (mm/min); the pen goes up and down with the profile's own commands
-  (a servo on the spindle output: M5 / M3 S…; the Z axis: G0 Z5 / G1 Z0 F…; a solenoid), each followed by a
-  pause (G4) for the servo. Commands at the start and at the end of a job may be added.
+Pen plotters on GRBL and FluidNC boards, with a control window; a sketch's shading as a fill pattern.
+
+**Plotters on GRBL and FluidNC (new, not yet tried on such a machine)**
+- A new command language, **G-code**, for pen plotters (and drag knives) on GRBL and FluidNC boards over USB:
+  millimetres, G0 travels, G1 drawing at the speed as F (mm/min). The pen goes up and down with the
+  profile's own commands (a servo on the spindle output: M5 / M3 S…; the Z axis: G0 Z5 / G1 Z0 F…; a
+  solenoid), each followed by a pause for a servo; commands at the start and at the end of a job may be added.
 - Two built-in profiles to start from: "GRBL plotter, pen on a servo (M3/M5)" and "GRBL / FluidNC plotter,
-  pen on the Z axis" (not checked on a machine yet). Save writes a .gcode file.
-- Start draws on the board, and the progress is what the board has taken in; a design of several colours
-  waits until the plotter has really finished one before asking for the next pen. The board stays connected
-  from one job to the next (opening its port again restarts an Arduino board, which forgets where its head
-  is). Nothing is sent while the board is in alarm, or in laser mode with a pen on the spindle output. The
-  check list for a plotter on a bed: the paper fixed on the bed, the plotter's zero at its corner, Stop stops
-  it at once.
-- The cutter settings of a G-code plotter: a "Pen and knife (G-code)" card with the ways of lifting the pen
-  to choose from (a servo on the spindle output, the Z axis, a servo or solenoid on FluidNC's Z axis, a
-  solenoid on the coolant output) or commands of one's own, the pause after each, and the commands at the
-  start and at the end; the fields only cutters have are hidden. Made G-code, a profile gets a serial port at
-  115200 and the Z axis (not the servo: on a laser board M3 fires the laser).
-- The Save button names the machine's file: Save .hpgl, Save .dmpl or Save .gcode.
-- Plotter control (a button in the machine panel of a G-code plotter): connect, the board's state and the
-  head's place from zero, home ($H), unlock ($X), move the head with arrows as the screen shows the material
-  (steps of 0.1 to 50 mm, a speed), make its place the zero, back to zero, the pen up and down with the
-  profile's commands. The window stays open beside the design; its buttons wait while a job is drawn.
-- Talking to the board over USB (adapted from Kerfly's GRBL laser support): its greeting (GRBL or FluidNC),
-  its settings, the job streamed as fast as the board takes it without overflowing its buffer, the end of a
-  job only when the machine has finished, errors and alarms explained. Stop holds the machine, resets it once
-  it is at rest (the position is kept) and lifts the pen; an error in a line stops it the same way. Laser mode
-  ($32=1) is pointed out for a pen on the spindle output.
+  pen on the Z axis", with the axes of a bed whose origin is at the front left.
+- **Start** streams the job as fast as the board takes it, without overflowing its buffer, and ends only when
+  the machine has finished; a design of several colours asks for the next pen only then. **Stop** holds the
+  machine, resets the board once it is still (it keeps its place) and lifts the pen; an error in a line
+  stops it the same way. Nothing is sent while the board is in alarm, or in laser mode ($32=1) with a pen on
+  the spindle output (on a laser board M3 switches the laser on). Errors and alarms are explained.
+- **Plotter control** (a button in the machine panel): connect, the board's state and the head's place from
+  zero, home ($H), unlock ($X), move the head with arrows as the screen shows the material (steps of 0.1 to
+  50 mm, a speed), zero here, back to zero, the pen up and down. The board stays connected from one job to
+  the next (opening its port again restarts an Arduino board, which forgets where its head is).
+- The cutter settings of a G-code plotter: a **Pen and knife (G-code)** card with the ways of lifting the
+  pen to choose from, or commands of one's own; the fields only cutters have are hidden. Made G-code, a
+  profile gets a serial port at 115200 and the Z axis (not the servo, for the laser's sake).
+- The check list, the knife test and the colour window for a plotter on a bed: the paper fixed on the bed,
+  the plotter's zero at its corner, Stop stops it at once.
+- The Save button names the machine's file: Save .hpgl, Save .dmpl (it said .hpgl) or Save .gcode.
+- The GRBL connection is adapted from Kerfly's GRBL laser support.
 
 **Pictures**
 - A sketch's shading can be a fill pattern (lines, cross-hatch, waves, zigzag, circles, honeycomb, diamonds,

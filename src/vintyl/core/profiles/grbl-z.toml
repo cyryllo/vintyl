@@ -4,6 +4,13 @@
 # switches the solenoid). NOT CHECKED ON A MACHINE YET: every value below
 # is a start; set yours in the plotter's settings.
 #
+# FluidNC's rc_servo (checked in bdring/fluidnc-config-files, 10.12.2026:
+# official/fluidnc_pen_laser.yaml, official/midtbot_stepstick.yaml): the
+# servo is motor0 of the z axis, its range is the axis's travel
+# (max_travel_mm, there 5 mm). Up and down are two Z places in that range,
+# which homing's mpos_mm sets: mpos_mm 5 gives 0..5 (up G0 Z5, down G0 Z0,
+# as below), mpos_mm 0 gives -5..0 (up G0 Z0, down G0 Z-5).
+#
 # A knife on Z: lower it to the cutting depth (a negative Z) with a slow
 # G1, and set the knife offset and overcut as for a vinyl cutter.
 #

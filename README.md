@@ -11,12 +11,15 @@ cut or draw it, straight from the window.
 Vintyl runs the popular, inexpensive drag-knife cutters (VEVOR, Seiki and
 the many models built on the same control board) that come with
 Windows-only software such as SignMaster, so they can be used on Linux.
+New in 0.9.7: it also drives **pen plotters on GRBL and FluidNC boards**
+(G-code over USB), with a control window to move the head, set its zero and
+try the pen (not yet tried on such a machine: see [Cutters](#cutters)).
 
 **Website and user guide:** <https://cyryllo.github.io/vintyl/>
 ([po polsku](https://cyryllo.github.io/vintyl/pl/),
 [instrukcja](https://cyryllo.github.io/vintyl/pl/guide.html)).
 
-> **Version 0.9.6, ready for use.** Tested and cutting cleanly on the
+> **Version 0.9.7, ready for use.** Tested and cutting cleanly on the
 > **VEVOR KI-375A** and the **Seiki SK-870T**; it should work the same on
 > similar cutters and clones with the same board. Small glitches in the
 > interface may still turn up: please
@@ -59,7 +62,7 @@ Windows-only software such as SignMaster, so they can be used on Linux.
   side by side in as short a piece of vinyl as can be; undo everything.
 - Open **SVG** and **DXF** files; **trace a picture** (PNG, JPG) into
   shapes to cut; save and open projects (.vintyl); save the cutter's file
-  (.hpgl).
+  (.hpgl, .dmpl, or .gcode for a GRBL plotter).
 
 **Pens**: switch the tool to the marker pen to draw on paper or card, with
 the stroke on, outside or inside the line and nine fill patterns. **A
@@ -76,6 +79,13 @@ SVG. Start goes colour after colour, with a pause to
 put in the next pen (or the next colour of vinyl); the origin stays, so the
 colours land on each other. Try it with
 [docs/demo/vintyl-demo.svg](docs/demo/vintyl-demo.svg).
+
+**GRBL and FluidNC plotters**: pen plotters (or a drag knife) on a GRBL or
+FluidNC board over USB. The pen goes up and down as your machine does it
+(a servo on the spindle output, the Z axis, a solenoid, or commands of your
+own); Start streams the G-code and waits for the board, Stop stops it at
+once and lifts the pen; **Plotter control** connects, homes, unlocks, moves
+the head with arrows, sets its zero and tries the pen.
 
 **And**: English, Polish, German, Spanish, French and Brazilian Portuguese; a
 light and a dark look; keyboard shortcuts for
@@ -95,6 +105,7 @@ needs is there.
 | VEVOR 870 mm (cuts 780 mm) | USB printer, HPGL | profile ready (the same board as the two above) |
 | other VEVOR, Seiki and similar clones with the same board | USB printer, HPGL | "VEVOR / Seiki, other model": set its cutting width; it should work the same |
 | other HPGL or DMPL drag-knife cutters | USB printer or serial port | add a profile of your own |
+| pen plotters on a GRBL or FluidNC board | serial port (USB), G-code | **new, not yet tried on a machine**: "GRBL plotter, pen on a servo (M3/M5)" or "GRBL / FluidNC plotter, pen on the Z axis"; set the bed's size and the pen's commands |
 
 So far Vintyl has been used with these cutters in their **USB printer**
 mode. Their second mode, **Virtual COM** (a serial port, with another
@@ -105,6 +116,15 @@ These cutters take force and speed only from their own panel: set them
 there (Vintyl shows the material's values before Start). The knife offset
 and the overcut need nothing on the cutter: Vintyl works them into the
 knife's path.
+
+**GRBL and FluidNC plotters** get the speed with the job (G-code's F) and
+stop at once with Stop. Before the first drawing, try the pen in Plotter
+control (Pen down, Pen up) and set the servo's angle or the Z height in the
+plotter's settings. **On a laser engraver's board, M3 switches the laser
+on**: the servo profile is only for a board with a servo on that output, and
+Vintyl sends nothing while the board is in laser mode (`$32=1`) with a pen
+on M3. The GRBL support comes from
+[Kerfly](https://github.com/cyryllo/Kerfly), where it drives GRBL lasers.
 
 ## Download and install
 
@@ -150,7 +170,7 @@ in again:
 | The cutter connects as | Device | Group |
 |---|---|---|
 | a USB printer (VEVOR, Seiki) | `/dev/usb/lp0`, `/dev/usb/lp1`… | `lp` |
-| a serial port or a USB-serial cable | `/dev/ttyUSB0`, `/dev/ttyACM0`… | `dialout` (Arch, Manjaro: `uucp`) |
+| a serial port or a USB-serial cable, a GRBL or FluidNC board | `/dev/ttyUSB0`, `/dev/ttyACM0`… | `dialout` (Arch, Manjaro: `uucp`) |
 
 ```bash
 sudo usermod -aG lp $USER

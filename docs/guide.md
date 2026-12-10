@@ -10,7 +10,9 @@ other_lang: pl/guide.html
 
 Vintyl drives drag-knife vinyl cutters from Linux, to cut with the knife or
 to draw with a pen in the holder: it places your designs on a picture of the
-material, lets you draw and edit them, and sends the job to the cutter. This guide is for version 0.9.6.
+material, lets you draw and edit them, and sends the job to the cutter. Since
+0.9.7 it also drives pen plotters on GRBL and FluidNC boards
+([Plotters on GRBL and FluidNC](#grbl)). This guide is for version 0.9.7.
 
 > Nothing is sent to the cutter until you confirm it in the check list.
 > Before the first cut of a new material, cut the knife test.
@@ -133,7 +135,8 @@ beside it, or Cutter → Cutter settings) hold, for each cutter:
 - **Speed and force**: whether they are sent by the computer. The VEVOR
   and Seiki cutters take them from their panel only, so this is off.
 - **Commands**: HPGL or DMPL, units per mm, and the axes (swap, reverse) if
-  a cutter cuts turned or mirrored.
+  a cutter cuts turned or mirrored; G-code for a GRBL or FluidNC plotter
+  (see [Plotters on GRBL and FluidNC](#grbl)).
 - **Knife**: the knife offset (how far the blade's tip trails behind the
   holder's axis) and the overcut. These are worked into the knife's path by
   Vintyl; nothing is set on the cutter for them.
@@ -180,10 +183,82 @@ small flaps sticking out at the corners mean too much.
 | Seiki SK-870T | tested: cuts cleanly |
 | VEVOR 870 mm | profile ready, the same board |
 | VEVOR / Seiki, other model | set its cutting width; should work the same |
+| GRBL or FluidNC pen plotter | new in 0.9.7, not yet tried on a machine |
 
 These cutters have been used in their USB printer mode. Their second mode,
 **Virtual COM** (a serial port), is prepared in the profiles but has not
 been tried on a cutter yet.
+
+<a id="grbl"></a>
+
+### Plotters on GRBL and FluidNC
+
+Pen plotters built on a **GRBL** board (an Arduino with a CNC shield, and
+the like) or a **FluidNC** board (ESP32) take G-code over USB. Vintyl sends
+it to them, waits for the board, and stops them at once with Stop. This is
+new in 0.9.7 and has not been tried on such a machine yet: please tell us
+how it works on yours (Help → Diagnostic report → Report my cutter).
+
+> **A laser engraver's board:** M3 switches its laser on. Use the servo's
+> profile only on a board with a pen servo on that output. Vintyl sends
+> nothing while the board is in laser mode (`$32=1`) with a pen on M3.
+
+**The profile.** Start from one of the built-in ones and change it in the
+cutter settings:
+
+- **GRBL plotter, pen on a servo (M3/M5)**: a hobby servo on the spindle
+  (PWM) output, as in the GRBL forks for pen plotters.
+- **GRBL / FluidNC plotter, pen on the Z axis**: a stepper on Z, or on
+  FluidNC a servo or solenoid set up as the Z axis's motor.
+
+![The settings of a GRBL plotter: the pen and knife card]({{ img }}gcode-settings.png)
+
+With the language **G-code** the settings have a card **Pen and knife
+(G-code)**: **Lifted by** fills in the commands for the usual ways (a servo
+on the spindle output, the Z axis, a servo or solenoid on FluidNC's Z axis,
+a solenoid on the coolant output M8/M9), or type your own, one command a
+line; **Pause after** gives a servo time to get there; **At the start** and
+**At the end** are sent around the job (e.g. `$H` to home first). Set the
+bed's size (the width is the X travel, the length the Y travel) and the
+**Speed**: it is sent with every path (as F in mm/min). The built-in
+plotters have their origin at the front left of the bed (X to the right, Y
+away from you); the axes switches turn other machines the same way.
+
+On **FluidNC** a servo on Z (`rc_servo`) turns over the Z axis's travel
+(`max_travel_mm` in its config, often 5 mm), so the pen's up and down are
+two Z places in it: `G0 Z5` / `G0 Z0` when homing's `mpos_mm` is 5, `G0 Z0`
+/ `G0 Z-5` when it is 0.
+
+**Plotter control.** With a GRBL plotter chosen, **Plotter control…** in
+the left panel opens a window beside the design:
+
+![Plotter control]({{ img }}plotter-control.png)
+
+- **Connect**: the board's version, its state (idle, alarm…) and where the
+  head is from the zero. The board stays connected for the jobs: opening
+  its port again would restart an Arduino board, which then forgets where
+  its head is.
+- **Home** ($H, to the limit switches) or **Unlock** ($X): a board with
+  homing starts in alarm when switched on, and nothing is sent until it is
+  out of it.
+- **The arrows** move the head as the screen shows the material (up: away
+  from you), by the **Step**, at the **Speed**; the middle one goes back to
+  the zero with the pen up.
+- **Zero here**: the head's place becomes the zero of the drawing. Put the
+  pen over the corner of the paper first.
+- **Pen up** and **Pen down**, with the profile's commands: check the
+  servo's angle or the Z height here before drawing.
+
+**The first drawing**: connect, home or unlock, try the pen and set its
+commands in the settings until it just touches the paper, put the head over
+the paper's front left corner and press Zero here, then Start. The check
+list asks for the paper fixed on the bed and the zero at its corner. With
+several colours, Vintyl asks for the next pen only when the plotter has
+finished the colour before. **Stop** holds the machine, resets the board
+once it is still (it keeps its place) and lifts the pen.
+
+**Save .gcode** writes the job as a file, for another sender (Universal
+G-code Sender, FluidNC's web page) if you prefer.
 
 <a id="s4"></a>
 
@@ -538,6 +613,13 @@ Help → Keyboard shortcuts (Ctrl+F1) lists every key, with a search.
   0.50 mm for most 60° ones) and cut the knife test again.
 - **"The design does not fit on the material"**: it sticks out before the
   origin or past the cutting width; use To 0,0, or move it in.
+- **A GRBL plotter: "the board is in alarm"**: home it or unlock it in
+  Plotter control. **"Laser mode ($32=1)"**: on a pen plotter set `$32=0`
+  on the board (in a terminal or another sender); on a laser board do not
+  use the servo's profile. **The pen does not touch or does not lift**:
+  change the angle (S) or the height (Z) in the plotter's settings and try
+  Pen down / Pen up. **"No GRBL or FluidNC board answered"**: check the port
+  and its speed (115200 for most boards).
 - **A bug, or your cutter works (or not)**: Help → Diagnostic report shows
   the versions, the checks and the log (no user name, no designs); **Report
   a problem** or **Report my cutter** opens GitHub's form with it copied.

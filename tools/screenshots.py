@@ -5,6 +5,7 @@ program itself:
     .venv/bin/python tools/screenshots.py          # English: docs/screenshots/
     .venv/bin/python tools/screenshots.py pl       # Polish:  docs/screenshots/pl/
     .venv/bin/python tools/screenshots.py de /tmp/shots   # any language, into another folder
+    .venv/bin/python tools/screenshots.py pl docs/screenshots/pl --plotter   # only the GRBL plotter's
 
 The light look, a 1400 x 860 window. It runs offscreen with its own
 settings, cutter profiles and materials in a temporary folder, so it never
@@ -344,8 +345,39 @@ def dialog_shot(open_it, name, size=None):
         QDialog.exec = real
 
 
+def plotter():
+    """A GRBL plotter: its settings (the pen card) and its control window,
+    connected to the tests' stand-in board (no real board is opened)."""
+    sys.path.insert(0, os.path.join(HERE, "..", "tests"))
+    from fake_grbl import FakeGrbl
+    from vintyl.core import grbl
+    board = FakeGrbl()
+    grbl.open_serial = lambda port, baud: board
+    win = window("grbl-servo")
+    dialog_shot(win.edit_profile, "gcode-settings.png", (1000, 1010))
+    dlg = win.plotter_control()
+    dlg.toggle_connection()
+    until(lambda: not dlg.busy())
+    dlg.step.setCurrentIndex(dlg.step.findData(10.0))
+    for key in ("right", "right", "up"):
+        dlg.jog(key)
+        until(lambda: not dlg.busy())
+    dlg.timer.stop()
+    dlg.poll()
+    until(lambda: not dlg.busy())
+    if QApplication.focusWidget() is not None:
+        QApplication.focusWidget().clearFocus()        # no focus frame in the picture
+    wait(150)
+    save(dlg.grab(), "plotter-control.png")
+    dlg.close()
+    win.hide()
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if "--plotter" in sys.argv:              # only the GRBL plotter's pictures
+        plotter()
+        os._exit(0)
     win = main_window()
     pattern_of_shapes()
     pen_mode()
@@ -353,6 +385,7 @@ def main():
     to_origin()
     colours()
     picture_drawing()
+    plotter()
     dialog_shot(win.edit_profile, "cutter-settings.png", None)       # their own size, 1000 x 700
     dialog_shot(win.edit_material, "materials.png", None)
     dialog_shot(lambda: win.show_shortcuts(), "shortcuts.png", (1180, 760))

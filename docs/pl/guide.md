@@ -11,7 +11,9 @@ other_lang: guide.html
 Vintyl steruje z Linuksa ploterami tnącymi z nożem wleczonym, do cięcia
 nożem albo rysowania pisakiem w oprawce: układa Twoje projekty na obrazie
 materiału, pozwala je rysować i zmieniać, a potem wysyła zadanie do
-plotera. Instrukcja dotyczy wersji 0.9.6.
+plotera. Od 0.9.7 steruje też ploterami z pisakiem na płytach GRBL i
+FluidNC ([Plotery na GRBL i FluidNC](#grbl)). Instrukcja dotyczy wersji
+0.9.7.
 
 > Nic nie trafia do plotera, dopóki nie potwierdzisz tego na liście
 > kontrolnej. Przed pierwszym cięciem nowego materiału wytnij test noża.
@@ -132,7 +134,8 @@ albo Ploter → Ustawienia plotera) mają dla każdego plotera:
 - **Prędkość i nacisk**: czy wysyła je komputer. Plotery VEVOR i Seiki
   biorą je tylko z panelu, więc to jest wyłączone.
 - **Polecenia**: HPGL albo DMPL, jednostki na mm i osie (zamiana,
-  odwrócenie), gdyby ploter ciął obrócony albo w lustrze.
+  odwrócenie), gdyby ploter ciął obrócony albo w lustrze; G-code dla
+  plotera na GRBL albo FluidNC (zobacz [Plotery na GRBL i FluidNC](#grbl)).
 - **Nóż**: przesunięcie noża (o ile czubek ostrza jest za osią oprawki) i
   nadcięcie. Vintyl wlicza je w ścieżkę noża; na ploterze nic się dla nich
   nie ustawia.
@@ -179,10 +182,83 @@ przesunięcie; małe chorągiewki wystające na narożnikach to za duże.
 | Seiki SK-870T | przetestowany: tnie czysto |
 | VEVOR 870 mm | profil gotowy, ta sama płyta |
 | VEVOR / Seiki, inny model | ustaw szerokość cięcia; powinien działać tak samo |
+| ploter z pisakiem na GRBL albo FluidNC | nowość w 0.9.7, jeszcze nie sprawdzony na maszynie |
 
 Te plotery były używane w trybie drukarki USB. Ich drugi tryb,
 **Virtual COM** (port szeregowy, inny sterownik), jest przygotowany w
 profilach, ale nie był jeszcze sprawdzony na ploterze.
+
+<a id="grbl"></a>
+
+### Plotery na GRBL i FluidNC
+
+Plotery z pisakiem zbudowane na płycie **GRBL** (Arduino z nakładką CNC i
+podobne) albo **FluidNC** (ESP32) przyjmują G-code przez USB. Vintyl wysyła
+go do nich, czeka na płytę i zatrzymuje je od razu przyciskiem Stop. To
+nowość w 0.9.7 i nie była jeszcze sprawdzona na takiej maszynie: napisz
+nam, jak działa na Twojej (Pomoc → Raport diagnostyczny → Zgłoś mój ploter).
+
+> **Płyta grawera laserowego:** M3 włącza na niej laser. Profilu z serwem
+> używaj tylko na płycie, która ma na tym wyjściu serwo pisaka. Vintyl nic
+> nie wyśle, dopóki płyta jest w trybie lasera (`$32=1`), a pisak siedzi
+> na M3.
+
+**Profil.** Zacznij od jednego z wbudowanych i zmień go w ustawieniach
+plotera:
+
+- **GRBL plotter, pen on a servo (M3/M5)**: serwo modelarskie na wyjściu
+  wrzeciona (PWM), jak w odmianach GRBL dla ploterów z pisakiem.
+- **GRBL / FluidNC plotter, pen on the Z axis**: silnik krokowy na osi Z
+  albo, we FluidNC, serwo lub elektromagnes ustawione jako silnik osi Z.
+
+![Ustawienia plotera GRBL: karta pisaka i noża]({{ img }}gcode-settings.png)
+
+Przy języku **G-code** ustawienia mają kartę **Pisak i nóż (G-code)**:
+**Podnoszony przez** wpisuje polecenia dla typowych sposobów (serwo na
+wyjściu wrzeciona, oś Z, serwo albo elektromagnes na osi Z we FluidNC,
+elektromagnes na wyjściu chłodziwa M8/M9) albo wpisz własne, jedno
+polecenie w linii; **Pauza po** daje serwu czas na dojechanie; **Na
+początku** i **Na końcu** są wysyłane przed zadaniem i po nim (np. `$H`, żeby
+najpierw bazować). Ustaw wymiary stołu (szerokość to przesuw X, długość to
+przesuw Y) i **Prędkość**: idzie z każdą ścieżką (jako F w mm/min).
+Wbudowane plotery mają zero w lewym przednim rogu stołu (X w prawo, Y od
+Ciebie); przełączniki osi obracają inne maszyny tak samo.
+
+We **FluidNC** serwo na osi Z (`rc_servo`) obraca się w zakresie przesuwu
+osi Z (`max_travel_mm` w jego konfiguracji, często 5 mm), więc pisak w górę
+i w dół to dwie pozycje Z: `G0 Z5` / `G0 Z0`, gdy `mpos_mm` bazowania to 5,
+`G0 Z0` / `G0 Z-5`, gdy to 0.
+
+**Sterowanie ploterem.** Gdy wybrany jest ploter GRBL, **Sterowanie
+ploterem…** w lewym panelu otwiera okno obok projektu:
+
+![Sterowanie ploterem]({{ img }}plotter-control.png)
+
+- **Połącz**: wersja płyty, jej stan (czeka, alarm…) i gdzie jest głowica
+  względem zera. Płyta zostaje połączona na czas zadań: ponowne otwarcie
+  portu zrestartowałoby płytę Arduino, a ta zapomina wtedy, gdzie jest
+  głowica.
+- **Bazuj** ($H, do krańcówek) albo **Odblokuj** ($X): płyta z bazowaniem
+  po włączeniu jest w alarmie i nic nie zostanie wysłane, dopóki z niego
+  nie wyjdzie.
+- **Strzałki** przesuwają głowicę tak, jak ekran pokazuje materiał (w górę:
+  od Ciebie), o **Krok**, z **Prędkością**; środkowa wraca na zero z
+  podniesionym pisakiem.
+- **Zero tutaj**: miejsce głowicy staje się zerem rysunku. Najpierw ustaw
+  pisak nad rogiem papieru.
+- **Pisak w górę** i **Pisak w dół**, poleceniami z profilu: tu sprawdź kąt
+  serwa albo wysokość Z przed rysowaniem.
+
+**Pierwszy rysunek**: połącz, bazuj albo odblokuj, wypróbuj pisak i popraw
+jego polecenia w ustawieniach, aż ledwo dotyka papieru, ustaw głowicę nad
+lewym przednim rogiem papieru i naciśnij Zero tutaj, potem Start. Lista
+kontrolna pyta o papier przymocowany do stołu i zero w jego rogu. Przy
+kilku kolorach Vintyl prosi o następny pisak dopiero, gdy ploter skończy
+poprzedni kolor. **Stop** wstrzymuje maszynę, resetuje płytę, gdy stoi
+(zachowuje swoje miejsce), i podnosi pisak.
+
+**Zapisz .gcode** zapisuje zadanie do pliku, dla innego programu
+(Universal G-code Sender, strona FluidNC), jeśli wolisz.
 
 <a id="s4"></a>
 
@@ -550,6 +626,13 @@ wyszukiwaniem.
   45°, 0,50 mm dla większości ostrzy 60°) i wytnij test noża jeszcze raz.
 - **„Projekt nie mieści się na folii”**: wystaje przed punkt zerowy
   albo poza szerokość cięcia; użyj Do 0,0 albo przesuń go.
+- **Ploter GRBL: „płyta jest w alarmie”**: bazuj albo odblokuj ją w
+  Sterowaniu ploterem. **„Tryb lasera ($32=1)”**: na ploterze z pisakiem
+  ustaw na płycie `$32=0` (w terminalu albo innym programie); na płycie
+  lasera nie używaj profilu z serwem. **Pisak nie dotyka albo się nie
+  podnosi**: zmień kąt (S) albo wysokość (Z) w ustawieniach plotera i
+  spróbuj Pisak w dół / Pisak w górę. **„Nie odpowiedziała żadna płyta GRBL
+  ani FluidNC”**: sprawdź port i jego prędkość (115200 dla większości płyt).
 - **Błąd albo informacja, czy Twój ploter działa**: Pomoc → Raport
   diagnostyczny pokazuje wersje, wyniki kontroli i dziennik (bez nazwy
   użytkownika i bez projektów); **Zgłoś problem** albo **Zgłoś mój ploter**

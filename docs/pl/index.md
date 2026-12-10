@@ -25,20 +25,20 @@ description: Vintyl to darmowy program do cięcia i rysowania ploterem na Linuks
 
 <div class="shot"><a href="{{ img }}main-window.png"><img src="{{ img }}main-window.png" alt="Okno Vintyla: koło, gwiazda, napis i serce z wzorem gwiazdek na arkuszu plotera 780 mm"></a></div>
 
-<p class="lead">Vintyl obsługuje popularne, niedrogie <strong>plotery z nożem wleczonym</strong> (VEVOR, Seiki i wiele modeli na tej samej płycie sterującej), do których producent daje program tylko na Windowsa, np. SignMaster. Rysujesz albo otwierasz plik, widzisz go na arkuszu tak, jak materiał leży w ploterze, sprawdzasz nacisk i prędkość i tniesz nożem albo rysujesz pisakiem prosto z okna.</p>
+<p class="lead">Vintyl obsługuje popularne, niedrogie <strong>plotery z nożem wleczonym</strong> (VEVOR, Seiki i wiele modeli na tej samej płycie sterującej), do których producent daje program tylko na Windowsa, np. SignMaster. Rysujesz albo otwierasz plik, widzisz go na arkuszu tak, jak materiał leży w ploterze, sprawdzasz nacisk i prędkość i tniesz nożem albo rysujesz pisakiem prosto z okna. Nowość w 0.9.7: <strong>plotery z pisakiem na płytach GRBL i FluidNC</strong>.</p>
 
 <div class="video">
   <iframe src="https://www.youtube-nocookie.com/embed/afqJDw4PyBA" title="Vintyl: film o programie" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 <p class="video-link"><a href="https://www.youtube.com/watch?v=afqJDw4PyBA">Film o Vintylu na YouTube</a></p>
 
-> **Wersja 0.9.6, do użytku.** Przetestowana i czysto tnie na
+> **Wersja 0.9.7, do użytku.** Przetestowana i czysto tnie na
 > **VEVOR KI-375A** i **Seiki SK-870T**. W interfejsie mogą się jeszcze
 > trafić drobne błędy: prosimy,
 > [zgłaszaj je]({{ site.repo }}/issues/new/choose).
 
 <div class="stats">
-  <div><strong>4</strong><span>gotowe profile ploterów</span></div>
+  <div><strong>6</strong><span>gotowych profili ploterów</span></div>
   <div><strong>7</strong><span>materiałów dla noża i pisaka</span></div>
   <div><strong>8</strong><span>gotowych kształtów i kody QR</span></div>
   <div><strong>9</strong><span>wzorów wypełnienia dla pisaka</span></div>
@@ -126,6 +126,19 @@ description: Vintyl to darmowy program do cięcia i rysowania ploterem na Linuks
   </div>
 </div>
 
+<div class="showcase">
+  <div class="shot-col small"><a href="{{ img }}plotter-control.png"><img loading="lazy" src="{{ img }}plotter-control.png" alt="Sterowanie ploterem: połącz, bazuj, strzałki, zero tutaj, pisak w górę i w dół"></a></div>
+  <div class="text-col">
+    <h3>Plotery z pisakiem na GRBL i FluidNC (nowość)</h3>
+    <ul>
+      <li>G-code przez USB do płyty GRBL albo FluidNC; pisak podnoszony serwem, osią Z, elektromagnesem albo własnymi poleceniami.</li>
+      <li>Sterowanie ploterem: połącz, bazuj, odblokuj, przesuwaj głowicę strzałkami, ustaw zero, wypróbuj pisak.</li>
+      <li>Start czeka na płytę; Stop zatrzymuje ją od razu i podnosi pisak; kolory czekają, aż ploter skończy.</li>
+      <li>Nowość w 0.9.7, jeszcze nie sprawdzona na takiej maszynie: <a href="{{ '/pl/guide.html#grbl' | relative_url }}">jak zacząć</a>.</li>
+    </ul>
+  </div>
+</div>
+
 ## Plotery
 
 | Ploter | Łączy się jako | Stan |
@@ -135,6 +148,7 @@ description: Vintyl to darmowy program do cięcia i rysowania ploterem na Linuks
 | VEVOR 870 mm (tnie 780 mm) | drukarka USB, HPGL | profil gotowy (ta sama płyta co dwa powyżej) |
 | inne VEVOR, Seiki i podobne zamienniki na tej samej płycie | drukarka USB, HPGL | „VEVOR / Seiki, inny model”: ustaw szerokość cięcia; powinien działać tak samo |
 | inne plotery z nożem wleczonym na HPGL albo DMPL | drukarka USB albo port szeregowy | dodaj własny profil |
+| plotery z pisakiem na płycie GRBL albo FluidNC | port szeregowy (USB), G-code | **nowość, jeszcze nie sprawdzona na maszynie**: dwa profile na start |
 
 Dotąd Vintyl był używany z tymi ploterami w trybie **drukarki USB**. Drugi
 tryb, **Virtual COM** (port szeregowy, inny sterownik), jest przygotowany w
@@ -142,6 +156,11 @@ profilach (port, prędkość transmisji, kontrola przepływu), ale nie był
 jeszcze sprawdzony na ploterze. Nacisk i prędkość ustawia się na panelu
 plotera: te plotery biorą je tylko stamtąd, a Vintyl pokazuje wartości
 materiału przed Startem.
+
+Ploter na GRBL albo FluidNC dostaje prędkość razem z zadaniem i zatrzymuje
+się od razu przyciskiem Stop. **Na płycie grawera laserowego M3 włącza
+laser**: profil z serwem jest tylko dla płyty z serwem pisaka na tym
+wyjściu (zobacz [instrukcję]({{ '/pl/guide.html#grbl' | relative_url }})).
 
 <a id="pobierz"></a>
 

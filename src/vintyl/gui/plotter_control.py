@@ -69,6 +69,7 @@ class PlotterControl(QDialog):
         super().__init__(window)
         self.win = window
         self.task = None
+        self._working = False             # from a command's start until its answer is handled
         self.setWindowTitle(_("Plotter control"))
         self.setMinimumWidth(480)
         outer = QVBoxLayout(self)
@@ -215,13 +216,19 @@ class PlotterControl(QDialog):
         return self.win._board(self.win.profile)
 
     def busy(self):
-        return self.task is not None and self.task.isRunning()
+        """A command is with the board. Not task.isRunning(): the answer comes
+        (done) while the thread is still finishing, and the buttons must be
+        free again then."""
+        return self._working
 
     def run(self, fn, waiting=None, quiet=False):
         """Run a command for the board in a thread. False when it cannot now
         (another command, or a job is being sent)."""
         if self.busy() or getattr(self.win, "sending", False):
             return False
+        if self.task is not None:
+            self.task.wait()                  # the one before: its answer is handled, its thread ends now
+        self._working = True
         self.task = BoardTask(fn, self)
         self.task.done.connect(lambda ok, text, _r, q=quiet: self._done(ok, text, q))
         if not quiet:
@@ -231,6 +238,7 @@ class PlotterControl(QDialog):
         return True
 
     def _done(self, ok, text, quiet):
+        self._working = False
         if not ok:
             self.say(text, warn=True)
         elif not quiet:

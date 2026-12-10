@@ -49,9 +49,13 @@ pisakiem.
   zera, Bazuj `$H`, Odblokuj `$X`, strzałki jak na ekranie (krok 0,1–50 mm,
   prędkość), „Zero tutaj” (`G10 L20 P1 X0 Y0`), „Na zero”, pisak w górę /
   w dół; każde polecenie w osobnym wątku, nic w trakcie zadania.
-- [ ] **6.** Dokumentacja (README, instrukcja EN/PL, strona), wydanie
-  0.9.7. Sprawdzić klucze FluidNC `rc_servo` / `solenoid` (wiki.fluidnc.com
-  było 10.12 nieosiągalne).
+- [x] **6.** Dokumentacja (README, instrukcja EN/PL, strona, zrzuty
+  `gcode-settings.png`, `plotter-control.png`), wydanie 0.9.7. FluidNC
+  `rc_servo` sprawdzone w bdring/fluidnc-config-files (serwo = motor0 osi
+  Z, zakres = `max_travel_mm`); `solenoid` niesprawdzony (wiki
+  nieosiągalne 10.12.2026).
+- [ ] **Po testach na maszynie** (właściciel: laser GRBL + serwo; znajomy:
+  ploter z pisakiem): poprawić wartości startowe profili, opisać wynik.
 
 ## Bardzo później: kolejne style obrazu
 
