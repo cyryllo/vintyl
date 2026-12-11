@@ -1,6 +1,8 @@
 # Changes
 
-## Next
+## 0.9.8
+
+The plotter control's buttons no longer blink.
 
 **Plotters on GRBL and FluidNC**
 - The buttons of **Plotter control** no longer blink: they greyed out and lit again with every question

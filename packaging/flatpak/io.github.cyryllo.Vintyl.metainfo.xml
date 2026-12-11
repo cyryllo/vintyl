@@ -63,6 +63,7 @@
     <keyword>HPGL</keyword>
   </keywords>
   <releases>
+    <release version="0.9.8" date="2026-12-11"/>
     <release version="0.9.7" date="2026-12-10"/>
     <release version="0.9.6" date="2026-12-04"/>
     <release version="0.9.5" date="2026-12-03"/>

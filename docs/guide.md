@@ -12,7 +12,7 @@ Vintyl drives drag-knife vinyl cutters from Linux, to cut with the knife or
 to draw with a pen in the holder: it places your designs on a picture of the
 material, lets you draw and edit them, and sends the job to the cutter. Since
 0.9.7 it also drives pen plotters on GRBL and FluidNC boards
-([Plotters on GRBL and FluidNC](#grbl)). This guide is for version 0.9.7.
+([Plotters on GRBL and FluidNC](#grbl)). This guide is for version 0.9.8.
 
 > Nothing is sent to the cutter until you confirm it in the check list.
 > Before the first cut of a new material, cut the knife test.

@@ -13,7 +13,7 @@ nożem albo rysowania pisakiem w oprawce: układa Twoje projekty na obrazie
 materiału, pozwala je rysować i zmieniać, a potem wysyła zadanie do
 plotera. Od 0.9.7 steruje też ploterami z pisakiem na płytach GRBL i
 FluidNC ([Plotery na GRBL i FluidNC](#grbl)). Instrukcja dotyczy wersji
-0.9.7.
+0.9.8.
 
 > Nic nie trafia do plotera, dopóki nie potwierdzisz tego na liście
 > kontrolnej. Przed pierwszym cięciem nowego materiału wytnij test noża.
