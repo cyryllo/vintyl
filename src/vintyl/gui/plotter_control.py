@@ -70,6 +70,8 @@ class PlotterControl(QDialog):
         self.win = window
         self.task = None
         self._working = False             # from a command's start until its answer is handled
+        self._loud = False                # ... and it greys the buttons (not a poll or an arrow)
+        self._queue = []                  # pressed while a quiet command ran: (fn, waiting, quiet, after)
         self.setWindowTitle(_("Plotter control"))
         self.setMinimumWidth(480)
         outer = QVBoxLayout(self)
@@ -216,33 +218,54 @@ class PlotterControl(QDialog):
         return self.win._board(self.win.profile)
 
     def busy(self):
-        """A command is with the board. Not task.isRunning(): the answer comes
-        (done) while the thread is still finishing, and the buttons must be
-        free again then."""
-        return self._working
+        """A command is with the board, or waits for it. Not task.isRunning():
+        the answer comes (done) while the thread is still finishing, and the
+        buttons must be free again then."""
+        return self._working or bool(self._queue)
 
-    def run(self, fn, waiting=None, quiet=False):
+    def run(self, fn, waiting=None, quiet=False, after=None):
         """Run a command for the board in a thread. False when it cannot now
-        (another command, or a job is being sent)."""
-        if self.busy() or getattr(self.win, "sending", False):
+        (a job is being sent, or a command that greys the buttons runs).
+
+        quiet: a short one (the status, an arrow): no message, and the
+        buttons stay as they are; they used to grey and light again with
+        every poll, a blink each 0.7 s. What is pressed meanwhile waits in
+        the queue and goes after it. after(ok, text, result): once it is
+        done."""
+        if getattr(self.win, "sending", False):
             return False
+        if self._working:
+            if self._loud:
+                return False
+            self._queue.append((fn, waiting, quiet, after))
+            return True
+        self._start(fn, waiting, quiet, after)
+        return True
+
+    def _start(self, fn, waiting, quiet, after):
         if self.task is not None:
             self.task.wait()                  # the one before: its answer is handled, its thread ends now
         self._working = True
+        self._loud = not quiet
         self.task = BoardTask(fn, self)
-        self.task.done.connect(lambda ok, text, _r, q=quiet: self._done(ok, text, q))
+        self.task.done.connect(lambda ok, text, result, q=quiet, a=after: self._done(ok, text, result, q, a))
         if not quiet:
             self.say(waiting or "")
-        self.update_state()
+            self.update_state()
         self.task.start()
-        return True
 
-    def _done(self, ok, text, quiet):
-        self._working = False
+    def _done(self, ok, text, result, quiet, after=None):
+        self._working = self._loud = False
         if not ok:
             self.say(text, warn=True)
         elif not quiet:
             self.say("")
+        if after is not None:
+            after(ok, text, result)
+        if self._queue and not getattr(self.win, "sending", False):
+            self._start(*self._queue.pop(0))
+        else:
+            self._queue.clear()
         self.update_state()
 
     def say(self, text, warn=False):
@@ -264,7 +287,10 @@ class PlotterControl(QDialog):
     def toggle_connection(self):
         board = self.board
         if board.connected:
-            if self.busy() or getattr(self.win, "sending", False):
+            if getattr(self.win, "sending", False):
+                return
+            if self.busy():                   # after the poll that is with the board now
+                self.run(board.close, quiet=True)
                 return
             board.close()
             self.say("")
@@ -274,9 +300,8 @@ class PlotterControl(QDialog):
         def connect():
             board.connect()
             return board.warnings(self.win.profile)
-        if self.run(connect, _("Connecting to %s…") % board.port):
-            self.task.done.connect(lambda ok, _t, warnings: self.say(" ".join(warnings), warn=True)
-                                   if ok and warnings else None)
+        self.run(connect, _("Connecting to %s…") % board.port,
+                 after=lambda ok, _t, warnings: self.say(" ".join(warnings), warn=True) if ok and warnings else None)
 
     def jog(self, key):
         step = self.step.currentData()
@@ -291,13 +316,15 @@ class PlotterControl(QDialog):
         if board is None or not board.connected:
             self.update_state()
             return
+        if self.busy():
+            return
         self.run(board.status, quiet=True)
 
     # ---- what can be pressed -----------------------------------------------------------------
     def update_state(self):
         board = getattr(self.win, "board", None)
         connected = board is not None and board.connected
-        free = not self.busy() and not getattr(self.win, "sending", False)
+        free = not self._loud and not getattr(self.win, "sending", False)    # a poll or an arrow: no blink
         self.state.setText(state_text(board))
         self.btn_connect.setText(_("Disconnect") if connected else _("Connect"))
         self.btn_connect.setEnabled(free)

@@ -447,11 +447,42 @@ def test_plotter_control_buttons_are_free_once_the_answer_is_handled(win, svg_fi
     dlg = win.plotter_control(show=False)
     dlg.toggle_connection()
     _wait_task(dlg)
-    dlg._working = True
+    dlg._working = dlg._loud = True                   # a command that greys the buttons (homing)
     dlg.update_state()
     assert not dlg.arrows["up"].isEnabled()
-    dlg._done(True, "", True)                         # as the answer arrives, the thread perhaps still running
+    dlg._done(True, "", None, False)                  # as the answer arrives, the thread perhaps still running
     assert dlg.arrows["up"].isEnabled() and not dlg.busy()
+
+
+def test_plotter_control_buttons_do_not_blink_with_the_polls(win, svg_file, monkeypatch, messages):
+    """The status every 0.7 s and an arrow leave the buttons as they are (they
+    greyed and lit again with each poll); what is pressed meanwhile goes after."""
+    board, opened = _plotter(win, svg_file, monkeypatch)
+    dlg = win.plotter_control(show=False)
+    dlg.toggle_connection()
+    _wait_task(dlg)
+    greyed = []
+    monkeypatch.setattr(dlg.arrows["up"], "setEnabled", greyed.append)
+    dlg._working = True                               # a poll is with the board
+    dlg.update_state()
+    assert dlg.btn_home.isEnabled()
+    dlg.step.setCurrentIndex(dlg.step.findData(10.0))
+    dlg.jog("right")                                  # pressed during the poll: waits for it
+    assert dlg.busy() and len(dlg._queue) == 1 and board.pos == [0.0, 0.0]
+    dlg.poll()                                        # no second poll in the queue
+    assert len(dlg._queue) == 1
+    dlg._done(True, "", None, True)                   # the poll's answer: now the arrow
+    _wait_task(dlg)
+    assert board.pos == [10.0, 0.0] and not dlg.busy()
+    dlg.poll()
+    _wait_task(dlg)
+    assert greyed and False not in greyed
+    dlg._working = True
+    dlg.toggle_connection()                           # Disconnect during a poll: after it
+    assert not board.closed
+    dlg._done(True, "", None, True)
+    _wait_task(dlg)
+    assert board.closed and dlg.state.text() == "Not connected"
 
 
 def test_plotter_control_unlocks_and_homes_a_board_in_alarm(win, svg_file, monkeypatch, messages):

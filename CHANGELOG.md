@@ -1,5 +1,11 @@
 # Changes
 
+## Next
+
+**Plotters on GRBL and FluidNC**
+- The buttons of **Plotter control** no longer blink: they greyed out and lit again with every question
+  about the board's state (0.7 s) and with every arrow. A button pressed meanwhile waits for that answer.
+
 ## 0.9.7
 
 Pen plotters on GRBL and FluidNC boards, with a control window; a sketch's shading as a fill pattern.
